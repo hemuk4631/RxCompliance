@@ -64,10 +64,19 @@
         </div>
 
         <div id="viewerFrameWrap" class="viewer-frame-wrap hidden">
-          <iframe id="pdfFrame" title="PDF Document Preview" loading="lazy"></iframe>
+          <div id="pdfLoadingOverlay" class="pdf-loading-overlay">
+            <span class="spinner spinner-lg" aria-hidden="true"></span>
+            <span>Loading PDF document...</span>
+          </div>
+          <iframe id="pdfFrame" title="PDF Document Preview"></iframe>
         </div>
 
-        <div id="viewerEmpty" class="empty-state">
+        <div id="viewerLoadingState" class="page-loader">
+          <span class="spinner spinner-lg" aria-hidden="true"></span>
+          <span>Fetching uploaded documents...</span>
+        </div>
+
+        <div id="viewerEmpty" class="empty-state hidden">
           <div class="empty-state-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
           </div>

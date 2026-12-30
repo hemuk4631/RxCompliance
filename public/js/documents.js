@@ -1,6 +1,6 @@
-/* Public PDF Viewer logic for /documents/stock (D1) and /documents/ptr-ptc (D2) */
+/* Public PDF Viewer logic for /documents/stock (D1) and /documents/ptr-ptc (D2) with loading overlays & retry */
 
-(async function initDocumentsPage() {
+(function initDocumentsPage() {
   const { applyTheme, escapeHtml, formatBytes, formatDate, renderBrandMark, apiFetch } = window.MedStore;
 
   const isPtr = window.location.pathname.includes('ptr-ptc');
@@ -17,12 +17,17 @@
   }
 
   let documentsList = [];
+  let iframeOverlayTimer = null;
 
   function selectDocument(doc) {
     const toolbar = document.getElementById('viewerToolbar');
     const frameWrap = document.getElementById('viewerFrameWrap');
+    const loadingState = document.getElementById('viewerLoadingState');
     const emptyState = document.getElementById('viewerEmpty');
     const iframe = document.getElementById('pdfFrame');
+    const overlay = document.getElementById('pdfLoadingOverlay');
+
+    loadingState.classList.add('hidden');
 
     if (!doc) {
       toolbar.classList.add('hidden');
@@ -35,6 +40,17 @@
     toolbar.classList.remove('hidden');
     frameWrap.classList.remove('hidden');
     emptyState.classList.add('hidden');
+    overlay.classList.remove('hidden');
+
+    if (iframeOverlayTimer) clearTimeout(iframeOverlayTimer);
+    iframe.onload = () => {
+      if (iframeOverlayTimer) clearTimeout(iframeOverlayTimer);
+      overlay.classList.add('hidden');
+    };
+    // Safety hide in case browser PDF plugin suppresses onload
+    iframeOverlayTimer = setTimeout(() => {
+      overlay.classList.add('hidden');
+    }, 4500);
 
     document.getElementById('activeDocTitle').textContent = doc.title || doc.originalFilename;
     const metaParts = [
@@ -56,7 +72,6 @@
     document.getElementById('downloadPdfBtn').href = doc.downloadUrl;
     iframe.src = `${doc.viewUrl}#view=FitH`;
 
-    // Highlight active item in sidebar
     document.querySelectorAll('.archive-item').forEach((btn) => {
       btn.classList.toggle('active', Number(btn.dataset.id) === doc.id);
     });
@@ -91,42 +106,58 @@
     }
   }
 
-  try {
-    const [storeRes, docsRes] = await Promise.all([
-      apiFetch('/api/store'),
-      apiFetch(`/api/documents?category=${encodeURIComponent(category)}`)
-    ]);
+  async function loadPage() {
+    document.getElementById('viewerLoadingState').classList.remove('hidden');
+    document.getElementById('viewerEmpty').classList.add('hidden');
+    document.getElementById('viewerToolbar').classList.add('hidden');
+    document.getElementById('viewerFrameWrap').classList.add('hidden');
+    document.getElementById('archiveList').innerHTML =
+      '<span class="skeleton-line" style="height: 56px; border-radius: 10px;"></span><span class="skeleton-line" style="height: 56px; border-radius: 10px;"></span>';
 
-    const p = storeRes.profile;
-    applyTheme(p.themeColor);
-    renderBrandMark(document.getElementById('navBrandMark'), p);
-    document.getElementById('navShopName').textContent = p.shopName || 'Medical Store';
+    try {
+      const [storeRes, docsRes] = await Promise.all([
+        apiFetch('/api/store'),
+        apiFetch(`/api/documents?category=${encodeURIComponent(category)}`)
+      ]);
 
-    const stockLabel = p.stockSectionLabel || 'Stock Details';
-    const ptrLabel = p.ptrSectionLabel || 'PTR & PTC Details';
-    tabStock.textContent = stockLabel;
-    tabPtr.textContent = ptrLabel;
+      const p = storeRes.profile;
+      applyTheme(p.themeColor);
+      renderBrandMark(document.getElementById('navBrandMark'), p);
+      document.getElementById('navShopName').textContent = p.shopName || 'Medical Store';
 
-    const sectionTitle = isPtr ? ptrLabel : stockLabel;
-    const sectionNote = isPtr ? p.ptrSectionNote : p.stockSectionNote;
+      const stockLabel = p.stockSectionLabel || 'Stock Details';
+      const ptrLabel = p.ptrSectionLabel || 'PTR & PTC Details';
+      tabStock.textContent = stockLabel;
+      tabPtr.textContent = ptrLabel;
 
-    document.title = `${sectionTitle} — ${p.shopName || 'Medical Store'}`;
-    document.getElementById('docPageTitle').textContent = sectionTitle;
-    document.getElementById('docPageSubtitle').textContent =
-      sectionNote || 'View and download official PDF documents uploaded by the store administrator.';
+      const sectionTitle = isPtr ? ptrLabel : stockLabel;
+      const sectionNote = isPtr ? p.ptrSectionNote : p.stockSectionNote;
 
-    document.getElementById('footerShopName').textContent = p.shopName || 'Medical Store';
-    document.getElementById('footerMeta').textContent = [p.address, p.contactNo ? `Phone: ${p.contactNo}` : '']
-      .filter(Boolean)
-      .join(' • ');
+      document.title = `${sectionTitle} — ${p.shopName || 'Medical Store'}`;
+      document.getElementById('docPageTitle').textContent = sectionTitle;
+      document.getElementById('docPageSubtitle').textContent =
+        sectionNote || 'View and download official PDF documents uploaded by the store administrator.';
 
-    documentsList = docsRes.documents || [];
-    renderArchive();
+      document.getElementById('footerShopName').textContent = p.shopName || 'Medical Store';
+      document.getElementById('footerMeta').textContent = [p.address, p.contactNo ? `Phone: ${p.contactNo}` : '']
+        .filter(Boolean)
+        .join(' • ');
 
-    const featured = documentsList.find((d) => d.isFeatured) || documentsList[0] || null;
-    selectDocument(featured);
-  } catch (err) {
-    document.getElementById('emptyTitle').textContent = 'Could not load documents';
-    document.getElementById('emptyDesc').textContent = err.message || 'Please try again.';
+      documentsList = docsRes.documents || [];
+      renderArchive();
+
+      const featured = documentsList.find((d) => d.isFeatured) || documentsList[0] || null;
+      selectDocument(featured);
+    } catch (err) {
+      document.getElementById('viewerLoadingState').classList.add('hidden');
+      document.getElementById('viewerEmpty').classList.remove('hidden');
+      document.getElementById('emptyTitle').textContent = 'Could not load documents';
+      document.getElementById('emptyDesc').textContent = err.message || 'Please check your connection and try again.';
+      document.getElementById('archiveList').innerHTML =
+        '<button type="button" class="btn btn-primary btn-sm" id="retryDocsBtn">Retry</button>';
+      document.getElementById('retryDocsBtn')?.addEventListener('click', loadPage);
+    }
   }
+
+  loadPage();
 })();

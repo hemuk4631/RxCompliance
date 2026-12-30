@@ -4,9 +4,9 @@
   "description": "White-labelled medical store compliance portal with SQLite database, editable shop/owner/pharmacist profile, and admin PDF uploads for Stock Details and PTR & PTC Details.",
   "main": "src/server.js",
   "scripts": {
-    "start": "node src/server.js",
-    "dev": "node --watch src/server.js",
-    "reset-admin": "node src/scripts/reset-admin.js"
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "dev": "node --env-file-if-exists=.env --watch src/server.js",
+    "reset-admin": "node --env-file-if-exists=.env src/scripts/reset-admin.js"
   },
   "engines": {
     "node": ">=22.5.0"
