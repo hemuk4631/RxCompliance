@@ -448,7 +448,7 @@ app.put('/api/admin/profile', requireAdmin, asyncHandler(async (req, res) => {
   const b = req.body || {};
   const shopName = sanitizeText(b.shopName, 160);
   if (!shopName) {
-    return res.status(400).json({ error: 'Shop Name (A1) is required.' });
+    return res.status(400).json({ error: 'Shop Name is required.' });
   }
 
   const updatedRow = await db.updateProfile({
@@ -574,7 +574,7 @@ function isPhotoStillReferenced(profileRow, ref, excludeCol) {
 app.post('/api/admin/media/copy-owner-to-pharmacist', requireAdmin, asyncHandler(async (_req, res) => {
   const row = await db.getProfileRow();
   if (!row || !row.owner_photo) {
-    return res.status(400).json({ error: 'Upload an Owner Photo (B3) first.' });
+    return res.status(400).json({ error: 'Upload an Owner Photo first.' });
   }
 
   let newRef;
@@ -595,7 +595,7 @@ app.post('/api/admin/media/copy-owner-to-pharmacist', requireAdmin, asyncHandler
         });
       }
       return res.status(404).json({
-        error: 'Owner photo file is missing from server storage. Please re-upload the Owner Photo (B3) and try again.'
+        error: 'Owner photo file is missing from server storage. Please re-upload the Owner Photo and try again.'
       });
     }
     const ext = path.extname(row.owner_photo) || '.jpg';

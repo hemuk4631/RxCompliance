@@ -321,7 +321,7 @@ button, input, textarea, select {
   border-radius: 7px;
 }
 
-/* ---------- Hero / Section A (Shop Info) ---------- */
+/* ---------- Hero (Shop Info) ---------- */
 .hero {
   position: relative;
   background: linear-gradient(180deg, #FFFFFF 0%, var(--accent-soft) 100%);
@@ -506,7 +506,7 @@ main {
   color: var(--ink-secondary);
 }
 
-/* ---------- Section D: Clickable PDF Cards ---------- */
+/* ---------- Clickable PDF Cards ---------- */
 .docs-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

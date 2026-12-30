@@ -84,15 +84,15 @@
           </button>
           <button type="button" class="admin-tab-btn" data-tab="shop">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-            Shop Details (A1–A3)
+            Shop Details
           </button>
           <button type="button" class="admin-tab-btn" data-tab="people">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            Owner &amp; Pharmacist (B, C)
+            Owner &amp; Pharmacist
           </button>
           <button type="button" class="admin-tab-btn" data-tab="documents">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-            PDF Uploads (D1, D2)
+            PDF Uploads
           </button>
           <button type="button" class="admin-tab-btn" data-tab="settings">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -105,12 +105,12 @@
           <div class="admin-panel" data-panel="overview">
             <div class="stats-row">
               <div class="stat-card">
-                <div class="stat-label">Stock PDFs (D1)</div>
+                <div class="stat-label">Stock PDFs</div>
                 <div class="stat-value" id="statStockCount">0</div>
                 <div class="stat-sub"><a href="/documents/stock" target="_blank">Preview page →</a></div>
               </div>
               <div class="stat-card">
-                <div class="stat-label">PTR &amp; PTC PDFs (D2)</div>
+                <div class="stat-label">PTR &amp; PTC PDFs</div>
                 <div class="stat-value" id="statPtrCount">0</div>
                 <div class="stat-sub"><a href="/documents/ptr-ptc" target="_blank">Preview page →</a></div>
               </div>
@@ -149,17 +149,17 @@
             </div>
           </div>
 
-          <!-- Tab 2: Shop Details (A1-A3) -->
+          <!-- Tab 2: Shop Details -->
           <div class="admin-panel hidden" data-panel="shop">
             <div class="admin-card">
-              <h2 class="admin-card-title">Shop Details (Section A)</h2>
+              <h2 class="admin-card-title">Shop Details</h2>
               <p class="admin-card-desc">These details appear prominently at the top of the home page and footer.</p>
 
               <form id="shopForm">
                 <div class="form-grid">
                   <div class="form-group full">
                     <label class="form-label" for="shopNameInput">
-                      <span class="field-code">A1</span> Name of Shop *
+                      Name of Shop *
                     </label>
                     <input class="form-input" id="shopNameInput" type="text" required placeholder="e.g. Janta Medical Stores" />
                   </div>
@@ -171,14 +171,14 @@
 
                   <div class="form-group full">
                     <label class="form-label" for="shopAddressInput">
-                      <span class="field-code">A2</span> Full Shop Address
+                      Full Shop Address
                     </label>
                     <textarea class="form-textarea" id="shopAddressInput" placeholder="Street, Landmark, Locality, City-PIN, State, India"></textarea>
                   </div>
 
                   <div class="form-group">
                     <label class="form-label" for="shopContactInput">
-                      <span class="field-code">A3</span> Contact No.
+                      Contact No.
                     </label>
                     <input class="form-input" id="shopContactInput" type="tel" placeholder="e.g. 8564839677" />
                   </div>
@@ -229,7 +229,7 @@
             <div class="admin-card">
               <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px;">
                 <div>
-                  <h2 class="admin-card-title">License Holder / Shop Owner (B1–B3) &amp; Pharmacist (C1–C3)</h2>
+                  <h2 class="admin-card-title">License Holder / Shop Owner &amp; Pharmacist</h2>
                   <p class="admin-card-desc" style="margin-bottom: 0;">Separate multiple Drug Licence numbers with commas (e.g. <code>RLF20..., RLF21...</code>).</p>
                 </div>
                 <button type="button" class="btn btn-soft btn-sm" id="copyOwnerToPharmacistBtn">
@@ -241,14 +241,14 @@
                 <div class="form-grid">
                   <div class="form-group">
                     <label class="form-label" for="ownerNameInput">
-                      <span class="field-code">B1</span> License Holder / Shop Owner Name
+                      License Holder / Shop Owner Name
                     </label>
                     <input class="form-input" id="ownerNameInput" type="text" placeholder="e.g. Aman Kumar Chaturvedi" />
                   </div>
 
                   <div class="form-group">
                     <label class="form-label" for="drugLicenseInput">
-                      <span class="field-code">B2</span> Drug Licence No.
+                      Drug Licence No.
                     </label>
                     <input class="form-input" id="drugLicenseInput" type="text" placeholder="RLF20UP..., RLF21UP..." />
                     <span class="form-hint">Comma-separated codes appear as individual copyable badges.</span>
@@ -256,14 +256,14 @@
 
                   <div class="form-group">
                     <label class="form-label" for="pharmacistNameInput">
-                      <span class="field-code">C1</span> Pharmacist Name
+                      Pharmacist Name
                     </label>
                     <input class="form-input" id="pharmacistNameInput" type="text" placeholder="e.g. Aman Kumar Chaturvedi" />
                   </div>
 
                   <div class="form-group">
                     <label class="form-label" for="pharmacistRegInput">
-                      <span class="field-code">C2</span> Pharmacist Registration No.
+                      Pharmacist Registration No.
                     </label>
                     <input class="form-input" id="pharmacistRegInput" type="text" placeholder="e.g. REG/260925/0175303" />
                   </div>
@@ -278,7 +278,7 @@
             <div class="people-grid">
               <div class="admin-card">
                 <h3 class="admin-card-title" style="font-size: 16px;">
-                  <span class="field-code">B3</span> Owner's Photo
+                  Owner's Photo
                 </h3>
                 <p class="admin-card-desc">Clear portrait photo of the license holder / shop owner.</p>
                 <div class="photo-upload-row">
@@ -298,7 +298,7 @@
 
               <div class="admin-card">
                 <h3 class="admin-card-title" style="font-size: 16px;">
-                  <span class="field-code">C3</span> Pharmacist's Photo
+                  Pharmacist's Photo
                 </h3>
                 <p class="admin-card-desc">Clear portrait photo of the registered pharmacist.</p>
                 <div class="photo-upload-row">
@@ -319,19 +319,19 @@
             </div>
           </div>
 
-          <!-- Tab 4: PDF Uploads (D1 & D2) -->
+          <!-- Tab 4: PDF Uploads -->
           <div class="admin-panel hidden" data-panel="documents">
             <div class="admin-card">
-              <h2 class="admin-card-title">Upload PDF File (D1 &amp; D2)</h2>
-              <p class="admin-card-desc">Upload PDF files for Stock Details (D1) or Miscellaneous &amp; Highlights (D2). Visitors can click the home page links to view and download them right away.</p>
+              <h2 class="admin-card-title">Upload PDF File</h2>
+              <p class="admin-card-desc">Upload PDF files for Stock Details or Miscellaneous &amp; Highlights. Visitors can click the home page links to view and download them right away.</p>
 
               <form id="pdfUploadForm">
                 <div class="form-grid">
                   <div class="form-group">
                     <label class="form-label" for="pdfCategory">Target Section *</label>
                     <select class="form-select" id="pdfCategory" required>
-                      <option value="stock">D1 — Stock Details</option>
-                      <option value="ptr_ptc">D2 — Miscellaneous &amp; Highlights</option>
+                      <option value="stock">Stock Details</option>
+                      <option value="ptr_ptc">Miscellaneous &amp; Highlights</option>
                     </select>
                   </div>
 
@@ -385,7 +385,7 @@
               <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;">
                 <div>
                   <h3 class="admin-card-title" style="font-size: 16.5px;">
-                    <span class="field-code">D1</span> Stock Details PDFs
+                    Stock Details PDFs
                   </h3>
                 </div>
                 <a href="/documents/stock" target="_blank" class="btn btn-soft btn-sm">Open Public Viewer ↗</a>
@@ -397,7 +397,7 @@
               <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;">
                 <div>
                   <h3 class="admin-card-title" style="font-size: 16.5px;">
-                    <span class="field-code">D2</span> Miscellaneous &amp; Highlights PDFs
+                    Miscellaneous &amp; Highlights PDFs
                   </h3>
                 </div>
                 <a href="/documents/ptr-ptc" target="_blank" class="btn btn-soft btn-sm">Open Public Viewer ↗</a>
@@ -425,19 +425,19 @@
 
                 <div class="form-grid">
                   <div class="form-group">
-                    <label class="form-label" for="stockLabelInput">D1 Link Title</label>
+                    <label class="form-label" for="stockLabelInput">Stock Section Title</label>
                     <input class="form-input" id="stockLabelInput" type="text" placeholder="Stock Details" />
                   </div>
                   <div class="form-group">
-                    <label class="form-label" for="ptrLabelInput">D2 Link Title</label>
+                    <label class="form-label" for="ptrLabelInput">Second Section Title</label>
                     <input class="form-input" id="ptrLabelInput" type="text" placeholder="Miscellaneous Highlights" />
                   </div>
                   <div class="form-group">
-                    <label class="form-label" for="stockNoteInput">D1 Description</label>
+                    <label class="form-label" for="stockNoteInput">Stock Section Description</label>
                     <textarea class="form-textarea" id="stockNoteInput" style="min-height: 66px;"></textarea>
                   </div>
                   <div class="form-group">
-                    <label class="form-label" for="ptrNoteInput">D2 Description</label>
+                    <label class="form-label" for="ptrNoteInput">Second Section Description</label>
                     <textarea class="form-textarea" id="ptrNoteInput" style="min-height: 66px;"></textarea>
                   </div>
                   <div class="form-group">

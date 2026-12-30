@@ -1,4 +1,4 @@
-/* Home page loader — populates A1-A3, B1-B3, C1-C3, D1-D2 dynamically from /api/store with full skeletons & retry */
+/* Home page loader — populates shop, owner, pharmacist, and document details dynamically from /api/store with full skeletons & retry */
 
 (function initHomePage() {
   const {
@@ -122,7 +122,7 @@
       document.getElementById('navStockLink').textContent = p.stockSectionLabel || 'Stock Details';
       document.getElementById('navPtrLink').textContent = p.ptrSectionLabel || 'PTR & PTC';
 
-      // Hero (A1, A2, A3)
+      // Hero
       document.getElementById('shopName').textContent = p.shopName || 'Medical Store';
       const taglineEl = document.getElementById('shopTagline');
       if (p.tagline) {
@@ -166,7 +166,7 @@
         emailLink.href = `mailto:${p.email}`;
       }
 
-      // Section D: PDF labels & summaries
+      // PDF labels & summaries
       document.getElementById('stockTitle').textContent = p.stockSectionLabel || 'Stock Details';
       document.getElementById('stockDesc').textContent =
         p.stockSectionNote || 'View and download the latest uploaded medicine stock inventory statement (PDF).';
@@ -178,7 +178,7 @@
       renderDocCard(docs.ptr_ptc, 'ptr', '/documents/ptr-ptc');
       cardListenersBound = true;
 
-      // Section B: Owner / License Holder
+      // Owner / License Holder
       document.getElementById('ownerName').textContent = p.ownerName || 'Not provided';
       renderPortrait('ownerPhotoFrame', p.ownerPhotoUrl, p.ownerName, 'Owner Photo');
       const licenseWrap = document.getElementById('drugLicenseList');
@@ -191,7 +191,7 @@
         licenseWrap.innerHTML = '<span class="form-hint">Not provided</span>';
       }
 
-      // Section C: Pharmacist
+      // Pharmacist
       document.getElementById('pharmacistName').textContent = p.pharmacistName || 'Not provided';
       renderPortrait('pharmacistPhotoFrame', p.pharmacistPhotoUrl, p.pharmacistName, 'Pharmacist Photo');
       const regWrap = document.getElementById('pharmacistRegWrap');

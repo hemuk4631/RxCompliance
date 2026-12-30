@@ -135,23 +135,23 @@
   function renderChecklist() {
     const p = state.profile;
     const items = [
-      { code: 'A1', label: 'Name of Shop', ok: Boolean(p.shopName) },
-      { code: 'A2', label: 'Shop Address', ok: Boolean(p.address) },
-      { code: 'A3', label: 'Contact No.', ok: Boolean(p.contactNo) },
-      { code: 'B1', label: 'Owner / License Holder Name', ok: Boolean(p.ownerName) },
-      { code: 'B2', label: 'Drug Licence No.', ok: Boolean(p.drugLicenseNo) },
-      { code: 'B3', label: "Owner's Photo", ok: Boolean(p.ownerPhotoUrl) },
-      { code: 'C1', label: 'Pharmacist Name', ok: Boolean(p.pharmacistName) },
-      { code: 'C2', label: 'Pharmacist Registration No.', ok: Boolean(p.pharmacistRegNo) },
-      { code: 'C3', label: "Pharmacist's Photo", ok: Boolean(p.pharmacistPhotoUrl) },
-      { code: 'D1', label: 'Stock Details PDF', ok: state.stockDocuments.length > 0 },
-      { code: 'D2', label: 'Miscellaneous Highlights PDF', ok: state.ptrDocuments.length > 0 }
+      { label: 'Name of Shop', ok: Boolean(p.shopName) },
+      { label: 'Shop Address', ok: Boolean(p.address) },
+      { label: 'Contact No.', ok: Boolean(p.contactNo) },
+      { label: 'Owner / License Holder Name', ok: Boolean(p.ownerName) },
+      { label: 'Drug Licence No.', ok: Boolean(p.drugLicenseNo) },
+      { label: "Owner's Photo", ok: Boolean(p.ownerPhotoUrl) },
+      { label: 'Pharmacist Name', ok: Boolean(p.pharmacistName) },
+      { label: 'Pharmacist Registration No.', ok: Boolean(p.pharmacistRegNo) },
+      { label: "Pharmacist's Photo", ok: Boolean(p.pharmacistPhotoUrl) },
+      { label: 'Stock Details PDF', ok: state.stockDocuments.length > 0 },
+      { label: 'Miscellaneous Highlights PDF', ok: state.ptrDocuments.length > 0 }
     ];
 
     const wrap = document.getElementById('readinessChecklist');
     wrap.innerHTML = items.map((item) => `
       <div class="check-item">
-        <span><span class="tag">${item.code}</span>${escapeHtml(item.label)}</span>
+        <span>${escapeHtml(item.label)}</span>
         <span class="check-pill ${item.ok ? 'ok' : 'missing'}">${item.ok ? 'Ready' : 'Pending'}</span>
       </div>
     `).join('');
@@ -285,7 +285,7 @@
 
     renderChecklist();
 
-    // Shop details form (A1-A3)
+    // Shop details form
     document.getElementById('shopNameInput').value = p.shopName || '';
     document.getElementById('shopTaglineInput').value = p.tagline || '';
     document.getElementById('shopAddressInput').value = p.address || '';
@@ -294,13 +294,13 @@
     document.getElementById('shopHoursInput').value = p.openingHours || '';
     document.getElementById('shopMapsInput').value = p.mapsUrl || '';
 
-    // People form (B1-B2, C1-C2)
+    // People form
     document.getElementById('ownerNameInput').value = p.ownerName || '';
     document.getElementById('drugLicenseInput').value = p.drugLicenseNo || '';
     document.getElementById('pharmacistNameInput').value = p.pharmacistName || '';
     document.getElementById('pharmacistRegInput').value = p.pharmacistRegNo || '';
 
-    // Photos (Logo, B3, C3)
+    // Photos
     renderPhotoBox('logoPreviewBox', 'removeLogoBtn', p.logoPhotoUrl, 'No Logo');
     renderPhotoBox('ownerPhotoPreview', 'removeOwnerPhotoBtn', p.ownerPhotoUrl, 'No Photo');
     renderPhotoBox('pharmacistPhotoPreview', 'removePharmacistPhotoBtn', p.pharmacistPhotoUrl, 'No Photo');

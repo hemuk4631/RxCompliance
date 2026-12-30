@@ -1,4 +1,4 @@
-/* Public PDF Viewer logic for /documents/stock (D1) and /documents/ptr-ptc (D2) with loading overlays & retry */
+/* Public PDF Viewer logic for /documents/stock and /documents/ptr-ptc with loading overlays & retry */
 
 (function initDocumentsPage() {
   const { applyTheme, escapeHtml, formatBytes, formatDate, renderBrandMark, apiFetch } = window.MedStore;
@@ -10,10 +10,10 @@
   const tabPtr = document.getElementById('tabPtr');
   if (isPtr) {
     tabPtr.classList.add('active');
-    document.getElementById('docCategoryCode').textContent = 'D2 • Public Document';
+    document.getElementById('docCategoryCode').textContent = 'Public Document';
   } else {
     tabStock.classList.add('active');
-    document.getElementById('docCategoryCode').textContent = 'D1 • Public Document';
+    document.getElementById('docCategoryCode').textContent = 'Public Document';
   }
 
   let documentsList = [];
