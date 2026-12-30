@@ -92,12 +92,70 @@
     });
   }
 
+  let activeRequests = 0;
+
+  function ensureProgressBar() {
+    let bar = document.getElementById('globalProgressBar');
+    if (!bar && document.body) {
+      bar = document.createElement('div');
+      bar.id = 'globalProgressBar';
+      bar.className = 'top-progress';
+      bar.setAttribute('aria-hidden', 'true');
+      document.body.prepend(bar);
+    }
+    return bar;
+  }
+
+  function setGlobalLoading(delta) {
+    activeRequests = Math.max(0, activeRequests + delta);
+    const bar = ensureProgressBar();
+    if (!bar) return;
+    bar.classList.toggle('active', activeRequests > 0);
+  }
+
+  function setButtonLoading(btn, isLoading, loadingText) {
+    if (!btn) return;
+    if (isLoading) {
+      if (btn.dataset.origHtml === undefined) {
+        btn.dataset.origHtml = btn.innerHTML;
+      }
+      btn.disabled = true;
+      btn.classList.add('is-loading');
+      btn.setAttribute('aria-busy', 'true');
+      const label = loadingText ? `<span>${escapeHtml(loadingText)}</span>` : '';
+      btn.innerHTML = `<span class="spinner" aria-hidden="true"></span>${label}`;
+    } else {
+      btn.disabled = false;
+      btn.classList.remove('is-loading');
+      btn.removeAttribute('aria-busy');
+      if (btn.dataset.origHtml !== undefined) {
+        btn.innerHTML = btn.dataset.origHtml;
+        delete btn.dataset.origHtml;
+      }
+    }
+  }
+
+  function attachImageFallback(img, onFail) {
+    if (!img) return;
+    img.addEventListener('error', () => {
+      if (typeof onFail === 'function') onFail();
+    }, { once: true });
+  }
+
   function renderBrandMark(el, profile) {
     if (!el || !profile) return;
+    const initials = getInitials(profile.shopName, 'RX');
     if (profile.logoPhotoUrl) {
-      el.innerHTML = `<img src="${escapeHtml(profile.logoPhotoUrl)}" alt="${escapeHtml(profile.shopName || 'Store logo')}" />`;
+      const img = document.createElement('img');
+      img.src = profile.logoPhotoUrl;
+      img.alt = profile.shopName || 'Store logo';
+      attachImageFallback(img, () => {
+        el.textContent = initials;
+      });
+      el.innerHTML = '';
+      el.appendChild(img);
     } else {
-      el.textContent = getInitials(profile.shopName, 'RX');
+      el.textContent = initials;
     }
   }
 
@@ -158,21 +216,26 @@
       };
       opts.body = JSON.stringify(opts.body);
     }
-    const res = await fetch(url, opts);
-    let data = null;
-    const contentType = res.headers.get('content-type') || '';
-    if (contentType.includes('application/json')) {
-      data = await res.json();
-    } else {
-      data = { text: await res.text() };
+    setGlobalLoading(1);
+    try {
+      const res = await fetch(url, opts);
+      let data = null;
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        data = await res.json();
+      } else {
+        data = { text: await res.text() };
+      }
+      if (!res.ok) {
+        const err = new Error(data?.error || `Request failed (${res.status})`);
+        err.status = res.status;
+        err.data = data;
+        throw err;
+      }
+      return data;
+    } finally {
+      setGlobalLoading(-1);
     }
-    if (!res.ok) {
-      const err = new Error(data?.error || `Request failed (${res.status})`);
-      err.status = res.status;
-      err.data = data;
-      throw err;
-    }
-    return data;
   }
 
   window.MedStore = {
@@ -182,6 +245,9 @@
     formatBytes,
     formatDate,
     renderBrandMark,
+    setGlobalLoading,
+    setButtonLoading,
+    attachImageFallback,
     showToast,
     copyText,
     apiFetch

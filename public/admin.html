@@ -28,6 +28,14 @@
   </header>
 
   <main>
+    <!-- Initial Session Boot Loader -->
+    <section id="adminBootLoader" class="login-shell">
+      <div class="page-loader">
+        <span class="spinner spinner-lg" aria-hidden="true"></span>
+        <span>Loading Admin Console...</span>
+      </div>
+    </section>
+
     <!-- Login View -->
     <section id="loginView" class="login-shell hidden">
       <div class="login-card">
@@ -60,6 +68,9 @@
 
     <!-- Authenticated Dashboard -->
     <section id="dashboardView" class="container admin-shell hidden">
+      <div id="cloudStorageMissingBanner" class="admin-banner hidden" style="background: var(--danger-soft); border-color: var(--danger-border); color: var(--danger);">
+        <span>Storage Notice: Vercel Blob is not connected on this deployment. Photos and PDFs uploaded without Vercel Blob will NOT persist across requests. Go to Vercel → Storage → Create Database → Blob and redeploy.</span>
+      </div>
       <div id="defaultPassBanner" class="admin-banner hidden">
         <span>Security Notice: You are currently using the default setup password. Please set a strong personal password before sharing this website publicly.</span>
         <button type="button" class="btn btn-secondary btn-sm" data-goto-tab="settings">Change Password</button>
@@ -344,6 +355,15 @@
                       <div class="dropzone-title" id="dropzoneTitle">Click to choose a PDF file or drag &amp; drop here</div>
                       <div class="dropzone-sub" id="dropzoneSub">Only valid PDF documents (.pdf) • Maximum size 25 MB</div>
                       <input type="file" id="pdfFileInput" accept="application/pdf,.pdf" class="sr-only" />
+                    </div>
+                    <div id="pdfUploadProgress" class="upload-progress-wrap hidden">
+                      <div class="upload-progress-label">
+                        <span id="pdfProgressText">Uploading PDF...</span>
+                        <span id="pdfProgressPct">0%</span>
+                      </div>
+                      <div class="upload-progress-track">
+                        <div class="upload-progress-bar" id="pdfProgressBar"></div>
+                      </div>
                     </div>
                   </div>
 

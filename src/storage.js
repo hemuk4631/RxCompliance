@@ -91,14 +91,30 @@ async function copyBlobFile(sourceUrl, destKind = 'pharmacist', mimeType = 'imag
   const extMap = { 'image/png': '.png', 'image/webp': '.webp', 'image/jpeg': '.jpg' };
   const ext = extMap[mimeType] || '.jpg';
   const pathname = `photos/${destKind}-${crypto.randomUUID()}${ext}`;
-  const { copy } = getBlobSdk();
-  const result = await copy(sourceUrl, pathname, {
-    access: 'public',
-    addRandomSuffix: false,
-    contentType: mimeType,
-    token: process.env.BLOB_READ_WRITE_TOKEN
-  });
-  return result.url;
+  const { copy, put } = getBlobSdk();
+  try {
+    const result = await copy(sourceUrl, pathname, {
+      access: 'public',
+      addRandomSuffix: false,
+      contentType: mimeType,
+      token: process.env.BLOB_READ_WRITE_TOKEN
+    });
+    return result.url;
+  } catch (copyErr) {
+    // Fallback: re-upload bytes if Blob server-side copy fails
+    const fetchRes = await fetch(sourceUrl);
+    if (!fetchRes.ok) {
+      throw new Error(copyErr.message || 'Owner photo could not be read from cloud storage.');
+    }
+    const buffer = Buffer.from(await fetchRes.arrayBuffer());
+    const uploaded = await put(pathname, buffer, {
+      access: 'public',
+      addRandomSuffix: false,
+      contentType: mimeType,
+      token: process.env.BLOB_READ_WRITE_TOKEN
+    });
+    return uploaded.url;
+  }
 }
 
 async function deleteStoredFile(storedRef, localKind = 'pdf') {

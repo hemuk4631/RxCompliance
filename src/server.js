@@ -433,7 +433,8 @@ app.get('/api/admin/dashboard', requireAdmin, asyncHandler(async (req, res) => {
       mustChangePassword: req.admin.mustChangePassword
     },
     uploadMode: USE_BLOB ? 'blob' : 'local',
-    storageLabel: USE_BLOB ? 'Vercel Blob CDN' : 'Local Server Disk',
+    storageLabel: USE_BLOB ? 'Vercel Blob CDN' : (IS_VERCEL ? 'Ephemeral /tmp (Connect Blob!)' : 'Local Server Disk'),
+    cloudStorageMissing: Boolean(IS_VERCEL && !USE_BLOB),
     profile: db.toPublicProfile(profileRow),
     themePresets: THEME_PRESETS,
     stockDocuments,
@@ -559,6 +560,16 @@ app.post('/api/admin/documents/register', requireAdmin, asyncHandler(async (req,
 }));
 
 // ---------- Copy Owner Photo -> Pharmacist Photo (Local or Blob) ----------
+function isPhotoStillReferenced(profileRow, ref, excludeCol) {
+  if (!profileRow || !ref) return false;
+  for (const col of ['owner_photo', 'pharmacist_photo', 'logo_photo']) {
+    if (col !== excludeCol && profileRow[col] === ref) {
+      return true;
+    }
+  }
+  return false;
+}
+
 app.post('/api/admin/media/copy-owner-to-pharmacist', requireAdmin, asyncHandler(async (_req, res) => {
   const row = await db.getProfileRow();
   if (!row || !row.owner_photo) {
@@ -569,11 +580,22 @@ app.post('/api/admin/media/copy-owner-to-pharmacist', requireAdmin, asyncHandler
   const mimeType = row.owner_photo_mime || 'image/jpeg';
 
   if (isExternalUrl(row.owner_photo)) {
-    newRef = await copyBlobFile(row.owner_photo, 'pharmacist', mimeType);
+    if (USE_BLOB) {
+      newRef = await copyBlobFile(row.owner_photo, 'pharmacist', mimeType);
+    } else {
+      newRef = row.owner_photo;
+    }
   } else {
     const srcPath = path.join(PHOTOS_DIR, path.basename(row.owner_photo));
     if (!fs.existsSync(srcPath)) {
-      return res.status(404).json({ error: 'Owner photo file not found on disk.' });
+      if (IS_VERCEL && !USE_BLOB) {
+        return res.status(400).json({
+          error: 'Cloud file storage (Vercel Blob) is not connected on this deployment, so the previously uploaded photo is no longer available on this serverless instance. Connect Vercel Blob under Storage, redeploy, and re-upload the Owner Photo.'
+        });
+      }
+      return res.status(404).json({
+        error: 'Owner photo file is missing from server storage. Please re-upload the Owner Photo (B3) and try again.'
+      });
     }
     const ext = path.extname(row.owner_photo) || '.jpg';
     newRef = `${crypto.randomUUID()}${ext}`;
@@ -582,7 +604,7 @@ app.post('/api/admin/media/copy-owner-to-pharmacist', requireAdmin, asyncHandler
 
   const oldPharmacistRef = row.pharmacist_photo;
   const updatedRow = await db.updateMediaColumns('pharmacist_photo', 'pharmacist_photo_mime', newRef, mimeType);
-  if (oldPharmacistRef && oldPharmacistRef !== newRef) {
+  if (oldPharmacistRef && oldPharmacistRef !== newRef && !isPhotoStillReferenced(updatedRow, oldPharmacistRef, 'pharmacist_photo')) {
     await deleteStoredFile(oldPharmacistRef, 'photo');
   }
 
@@ -601,6 +623,11 @@ app.post('/api/admin/media/:kind', requireAdmin, (req, res) => {
   }
   if (USE_BLOB) {
     return res.status(400).json({ error: 'Use direct Blob upload endpoints in cloud mode.' });
+  }
+  if (IS_VERCEL && !USE_BLOB) {
+    return res.status(400).json({
+      error: 'Vercel Blob is not connected yet. Add a Blob store in Vercel → Storage → Blob and redeploy before uploading photos.'
+    });
   }
   uploadPhoto.single('photo')(req, res, async (err) => {
     try {
@@ -646,7 +673,7 @@ app.delete('/api/admin/media/:kind', requireAdmin, asyncHandler(async (req, res)
   const currentRow = await db.getProfileRow();
   const oldRef = currentRow ? currentRow[cols.fileCol] : null;
   const updatedRow = await db.updateMediaColumns(cols.fileCol, cols.mimeCol, null, null);
-  if (oldRef) {
+  if (oldRef && !isPhotoStillReferenced(updatedRow, oldRef, cols.fileCol)) {
     await deleteStoredFile(oldRef, 'photo');
   }
   return res.json({ ok: true, profile: db.toPublicProfile(updatedRow) });
@@ -656,6 +683,11 @@ app.delete('/api/admin/media/:kind', requireAdmin, asyncHandler(async (req, res)
 app.post('/api/admin/documents', requireAdmin, (req, res) => {
   if (USE_BLOB) {
     return res.status(400).json({ error: 'Use direct Blob upload endpoints in cloud mode.' });
+  }
+  if (IS_VERCEL && !USE_BLOB) {
+    return res.status(400).json({
+      error: 'Vercel Blob is not connected yet. Add a Blob store in Vercel → Storage → Blob and redeploy before uploading PDFs.'
+    });
   }
   uploadPdf.single('file')(req, res, async (err) => {
     try {

@@ -1,12 +1,23 @@
 /* White-Label Admin Portal Logic (/admin) */
 
 (async function initAdminPortal() {
-  const { applyTheme, escapeHtml, formatBytes, formatDate, renderBrandMark, showToast, apiFetch } = window.MedStore;
+  const {
+    applyTheme,
+    escapeHtml,
+    formatBytes,
+    formatDate,
+    renderBrandMark,
+    setButtonLoading,
+    attachImageFallback,
+    showToast,
+    apiFetch
+  } = window.MedStore;
 
   let state = {
     admin: null,
     uploadMode: 'local',
     storageLabel: 'Local Server Disk',
+    cloudStorageMissing: false,
     profile: null,
     themePresets: [],
     stockDocuments: [],
@@ -62,6 +73,7 @@
 
   let selectedPdfFile = null;
 
+  const bootLoader = document.getElementById('adminBootLoader');
   const loginView = document.getElementById('loginView');
   const dashboardView = document.getElementById('dashboardView');
   const logoutBtn = document.getElementById('logoutBtn');
@@ -103,8 +115,16 @@
   function renderPhotoBox(boxId, removeBtnId, photoUrl, emptyText) {
     const box = document.getElementById(boxId);
     const removeBtn = document.getElementById(removeBtnId);
+    box.classList.remove('is-loading');
     if (photoUrl) {
-      box.innerHTML = `<img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(emptyText)}" />`;
+      const img = document.createElement('img');
+      img.src = photoUrl;
+      img.alt = emptyText;
+      attachImageFallback(img, () => {
+        box.innerHTML = '<div class="photo-preview-missing"><span>File missing</span><span>Re-upload</span></div>';
+      });
+      box.innerHTML = '';
+      box.appendChild(img);
       removeBtn.classList.remove('hidden');
     } else {
       box.textContent = emptyText;
@@ -189,6 +209,7 @@
 
     container.querySelectorAll('[data-feature-id]').forEach((btn) => {
       btn.addEventListener('click', async () => {
+        setButtonLoading(btn, true, 'Saving...');
         try {
           await apiFetch(`/api/admin/documents/${btn.dataset.featureId}`, {
             method: 'PATCH',
@@ -198,6 +219,7 @@
           await loadDashboard();
         } catch (err) {
           showToast(err.message, 'error');
+          setButtonLoading(btn, false);
         }
       });
     });
@@ -206,12 +228,14 @@
       btn.addEventListener('click', async () => {
         const title = btn.dataset.docTitle || 'this PDF';
         if (!window.confirm(`Delete "${title}" permanently?`)) return;
+        setButtonLoading(btn, true, 'Deleting...');
         try {
           await apiFetch(`/api/admin/documents/${btn.dataset.deleteId}`, { method: 'DELETE' });
           showToast('PDF deleted successfully', 'success');
           await loadDashboard();
         } catch (err) {
           showToast(err.message, 'error');
+          setButtonLoading(btn, false);
         }
       });
     });
@@ -243,8 +267,9 @@
     const p = state.profile;
     syncBrandingHeader(p);
 
-    // Security banner
+    // Security & cloud storage banners
     document.getElementById('defaultPassBanner').classList.toggle('hidden', !state.admin.mustChangePassword);
+    document.getElementById('cloudStorageMissingBanner').classList.toggle('hidden', !state.cloudStorageMissing);
 
     // Stats
     document.getElementById('statStockCount').textContent = String(state.stats.stockCount);
@@ -329,6 +354,7 @@
   async function loadDashboard() {
     const data = await apiFetch('/api/admin/dashboard');
     state = data;
+    bootLoader.classList.add('hidden');
     loginView.classList.add('hidden');
     dashboardView.classList.remove('hidden');
     logoutBtn.classList.remove('hidden');
@@ -341,8 +367,7 @@
     const errEl = document.getElementById('loginError');
     const submitBtn = document.getElementById('loginSubmitBtn');
     errEl.classList.add('hidden');
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Signing in...';
+    setButtonLoading(submitBtn, true, 'Signing in...');
 
     try {
       await apiFetch('/api/auth/login', {
@@ -359,16 +384,18 @@
       errEl.textContent = err.message;
       errEl.classList.remove('hidden');
     } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Sign In to Admin Console';
+      setButtonLoading(submitBtn, false);
     }
   });
 
   logoutBtn.addEventListener('click', async () => {
+    setButtonLoading(logoutBtn, true, 'Signing out...');
     try {
       await apiFetch('/api/auth/logout', { method: 'POST' });
     } catch {
       // ignore
+    } finally {
+      setButtonLoading(logoutBtn, false);
     }
     dashboardView.classList.add('hidden');
     logoutBtn.classList.add('hidden');
@@ -380,7 +407,7 @@
   document.getElementById('shopForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = document.getElementById('saveShopBtn');
-    btn.disabled = true;
+    setButtonLoading(btn, true, 'Saving...');
     try {
       const res = await apiFetch('/api/admin/profile', {
         method: 'PUT',
@@ -400,14 +427,14 @@
     } catch (err) {
       showToast(err.message, 'error');
     } finally {
-      btn.disabled = false;
+      setButtonLoading(btn, false);
     }
   });
 
   document.getElementById('peopleForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = document.getElementById('savePeopleBtn');
-    btn.disabled = true;
+    setButtonLoading(btn, true, 'Saving...');
     try {
       const res = await apiFetch('/api/admin/profile', {
         method: 'PUT',
@@ -424,35 +451,43 @@
     } catch (err) {
       showToast(err.message, 'error');
     } finally {
-      btn.disabled = false;
+      setButtonLoading(btn, false);
     }
   });
 
   document.getElementById('copyOwnerToPharmacistBtn').addEventListener('click', async () => {
+    const btn = document.getElementById('copyOwnerToPharmacistBtn');
     const ownerName = document.getElementById('ownerNameInput').value.trim();
     document.getElementById('pharmacistNameInput').value = ownerName;
     if (state.profile.ownerPhotoUrl) {
+      setButtonLoading(btn, true, 'Copying...');
       try {
         const res = await apiFetch('/api/admin/media/copy-owner-to-pharmacist', { method: 'POST' });
         state.profile = res.profile;
-        renderPhotoBox('pharmacistPhotoPreview', 'removePharmacistPhotoBtn', res.profile.pharmacistPhotoUrl, 'No Photo');
-        renderChecklist();
+        populateDashboard();
         showToast('Copied Owner Name & Photo to Pharmacist (remember to Save!)', 'success');
         return;
       } catch (err) {
         showToast(err.message, 'error');
         return;
+      } finally {
+        setButtonLoading(btn, false);
       }
     }
     showToast('Copied Owner Name to Pharmacist field (remember to Save!)', 'success');
   });
 
   // ---------- Image Upload & Remove Handlers ----------
-  function bindImageUpload(inputId, kind, removeBtnId) {
+  function bindImageUpload(inputId, kind, previewBoxId, removeBtnId) {
     document.getElementById(inputId).addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
       e.target.value = '';
       if (!file) return;
+      const box = document.getElementById(previewBoxId);
+      const prevHtml = box.innerHTML;
+      box.classList.add('is-loading');
+      box.innerHTML = '<span class="spinner spinner-lg" aria-hidden="true"></span>';
+
       try {
         if (file.size > 5 * 1024 * 1024) {
           throw new Error('Image must be 5 MB or smaller.');
@@ -464,7 +499,6 @@
 
         let res;
         if (state.uploadMode === 'blob') {
-          showToast('Uploading image to cloud storage...');
           const uploaded = await uploadDirectToBlob(kind, file, detectedMime);
           res = await apiFetch(`/api/admin/media/${kind}/register`, {
             method: 'POST',
@@ -482,12 +516,16 @@
         populateDashboard();
         showToast('Image uploaded successfully!', 'success');
       } catch (err) {
+        box.classList.remove('is-loading');
+        box.innerHTML = prevHtml;
         showToast(err.message, 'error');
       }
     });
 
     document.getElementById(removeBtnId).addEventListener('click', async () => {
       if (!window.confirm('Remove this image?')) return;
+      const removeBtn = document.getElementById(removeBtnId);
+      setButtonLoading(removeBtn, true, 'Removing...');
       try {
         const res = await apiFetch(`/api/admin/media/${kind}`, { method: 'DELETE' });
         state.profile = res.profile;
@@ -495,22 +533,31 @@
         showToast('Image removed', 'success');
       } catch (err) {
         showToast(err.message, 'error');
+      } finally {
+        setButtonLoading(removeBtn, false);
       }
     });
   }
 
-  bindImageUpload('logoFileInput', 'logo', 'removeLogoBtn');
-  bindImageUpload('ownerPhotoInput', 'owner', 'removeOwnerPhotoBtn');
-  bindImageUpload('pharmacistPhotoInput', 'pharmacist', 'removePharmacistPhotoBtn');
+  bindImageUpload('logoFileInput', 'logo', 'logoPreviewBox', 'removeLogoBtn');
+  bindImageUpload('ownerPhotoInput', 'owner', 'ownerPhotoPreview', 'removeOwnerPhotoBtn');
+  bindImageUpload('pharmacistPhotoInput', 'pharmacist', 'pharmacistPhotoPreview', 'removePharmacistPhotoBtn');
 
   document.getElementById('copyPhotoBtn').addEventListener('click', async () => {
+    const btn = document.getElementById('copyPhotoBtn');
+    const preview = document.getElementById('pharmacistPhotoPreview');
+    preview.classList.add('is-loading');
+    setButtonLoading(btn, true, 'Copying...');
     try {
       const res = await apiFetch('/api/admin/media/copy-owner-to-pharmacist', { method: 'POST' });
       state.profile = res.profile;
       populateDashboard();
       showToast('Owner photo copied to Pharmacist photo!', 'success');
     } catch (err) {
+      preview.classList.remove('is-loading');
       showToast(err.message, 'error');
+    } finally {
+      setButtonLoading(btn, false);
     }
   });
 
@@ -562,8 +609,16 @@
       return;
     }
     const btn = document.getElementById('uploadPdfBtn');
-    btn.disabled = true;
-    btn.textContent = 'Validating PDF...';
+    const progWrap = document.getElementById('pdfUploadProgress');
+    const progText = document.getElementById('pdfProgressText');
+    const progPct = document.getElementById('pdfProgressPct');
+    const progBar = document.getElementById('pdfProgressBar');
+
+    setButtonLoading(btn, true, 'Validating PDF...');
+    progWrap.classList.remove('hidden');
+    progText.textContent = 'Validating PDF header...';
+    progPct.textContent = '5%';
+    progBar.style.width = '5%';
 
     const category = document.getElementById('pdfCategory').value;
     const title = document.getElementById('pdfTitle').value.trim();
@@ -581,11 +636,16 @@
       }
 
       if (state.uploadMode === 'blob') {
-        btn.textContent = 'Uploading PDF (0%)...';
+        progText.textContent = 'Uploading to Vercel Blob CDN...';
+        setButtonLoading(btn, true, 'Uploading PDF...');
         const uploaded = await uploadDirectToBlob(category, selectedPdfFile, 'application/pdf', (ev) => {
-          const pct = Math.min(99, Math.round(ev.percentage || 0));
-          btn.textContent = `Uploading PDF (${pct}%)...`;
+          const pct = Math.min(95, Math.max(8, Math.round(ev.percentage || 0)));
+          progPct.textContent = `${pct}%`;
+          progBar.style.width = `${pct}%`;
         });
+        progText.textContent = 'Saving document record...';
+        progPct.textContent = '98%';
+        progBar.style.width = '98%';
         await apiFetch('/api/admin/documents/register', {
           method: 'POST',
           body: {
@@ -600,7 +660,10 @@
           }
         });
       } else {
-        btn.textContent = 'Uploading PDF...';
+        progText.textContent = 'Uploading PDF to server...';
+        progPct.textContent = '60%';
+        progBar.style.width = '60%';
+        setButtonLoading(btn, true, 'Uploading PDF...');
         const fd = new FormData();
         fd.append('file', selectedPdfFile);
         fd.append('category', category);
@@ -615,6 +678,9 @@
         });
       }
 
+      progPct.textContent = '100%';
+      progBar.style.width = '100%';
+      progText.textContent = 'Upload complete!';
       showToast('PDF uploaded & published!', 'success');
       document.getElementById('pdfTitle').value = '';
       document.getElementById('pdfDesc').value = '';
@@ -624,8 +690,11 @@
     } catch (err) {
       showToast(err.message, 'error');
     } finally {
-      btn.disabled = false;
-      btn.textContent = 'Upload PDF Document';
+      setButtonLoading(btn, false);
+      setTimeout(() => {
+        progWrap.classList.add('hidden');
+        progBar.style.width = '0%';
+      }, 600);
     }
   });
 
@@ -652,7 +721,7 @@
   document.getElementById('brandingForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = document.getElementById('saveBrandingBtn');
-    btn.disabled = true;
+    setButtonLoading(btn, true, 'Saving...');
     try {
       const res = await apiFetch('/api/admin/profile', {
         method: 'PUT',
@@ -672,7 +741,7 @@
     } catch (err) {
       showToast(err.message, 'error');
     } finally {
-      btn.disabled = false;
+      setButtonLoading(btn, false);
     }
   });
 
@@ -686,7 +755,7 @@
       return;
     }
     const btn = document.getElementById('savePassBtn');
-    btn.disabled = true;
+    setButtonLoading(btn, true, 'Updating...');
     try {
       const res = await apiFetch('/api/auth/change-password', {
         method: 'POST',
@@ -705,7 +774,7 @@
     } catch (err) {
       showToast(err.message, 'error');
     } finally {
-      btn.disabled = false;
+      setButtonLoading(btn, false);
     }
   });
 
@@ -715,6 +784,7 @@
     e.target.value = '';
     if (!file) return;
     try {
+      showToast('Importing configuration...');
       const text = await file.text();
       const parsed = JSON.parse(text);
       const res = await apiFetch('/api/admin/import-config', {
@@ -731,11 +801,13 @@
 
   // ---------- Reset Store ----------
   document.getElementById('resetStoreBtn').addEventListener('click', async () => {
+    const btn = document.getElementById('resetStoreBtn');
     const confirmText = document.getElementById('resetConfirmInput').value.trim();
     if (confirmText.toUpperCase() !== 'RESET') {
       showToast('Please type RESET in the box to confirm', 'error');
       return;
     }
+    setButtonLoading(btn, true, 'Resetting...');
     try {
       await apiFetch('/api/admin/reset-store', {
         method: 'POST',
@@ -746,6 +818,8 @@
       showToast('Store reset to blank white-label template', 'success');
     } catch (err) {
       showToast(err.message, 'error');
+    } finally {
+      setButtonLoading(btn, false);
     }
   });
 
@@ -762,9 +836,11 @@
     if (authRes.authenticated) {
       await loadDashboard();
     } else {
+      bootLoader.classList.add('hidden');
       loginView.classList.remove('hidden');
     }
   } catch {
+    bootLoader.classList.add('hidden');
     loginView.classList.remove('hidden');
   }
 })();

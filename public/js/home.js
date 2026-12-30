@@ -1,10 +1,35 @@
-/* Home page loader — populates A1-A3, B1-B3, C1-C3, D1-D2 dynamically from /api/store */
+/* Home page loader — populates A1-A3, B1-B3, C1-C3, D1-D2 dynamically from /api/store with full skeletons & retry */
 
-(async function loadHomePage() {
-  const { applyTheme, escapeHtml, getInitials, formatBytes, formatDate, renderBrandMark, copyText, apiFetch } = window.MedStore;
+(function initHomePage() {
+  const {
+    applyTheme,
+    escapeHtml,
+    getInitials,
+    formatBytes,
+    formatDate,
+    renderBrandMark,
+    attachImageFallback,
+    copyText,
+    apiFetch
+  } = window.MedStore;
 
   const yearEl = document.getElementById('yearNow');
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+  function showSkeletons() {
+    document.getElementById('shopName').innerHTML = '<span class="skeleton-line xl" style="width: min(320px, 82%);"></span>';
+    document.getElementById('shopTagline').innerHTML = '<span class="skeleton-line" style="width: min(380px, 90%);"></span>';
+    document.getElementById('shopAddress').innerHTML = '<span class="skeleton-line" style="width: 92%; margin-bottom: 6px;"></span><span class="skeleton-line sm" style="width: 65%;"></span>';
+    document.getElementById('shopPhoneLink').innerHTML = '<span class="skeleton-line" style="width: 120px; display: inline-block;"></span>';
+    document.getElementById('ownerName').innerHTML = '<span class="skeleton-line lg" style="width: 72%;"></span>';
+    document.getElementById('pharmacistName').innerHTML = '<span class="skeleton-line lg" style="width: 72%;"></span>';
+    document.getElementById('drugLicenseList').innerHTML = '<span class="skeleton-line" style="width: 100%; height: 32px;"></span><span class="skeleton-line" style="width: 100%; height: 32px;"></span>';
+    document.getElementById('pharmacistRegWrap').innerHTML = '<span class="skeleton-line" style="width: 100%; height: 32px;"></span>';
+    document.getElementById('stockDocName').innerHTML = '<span class="skeleton-line" style="width: 170px;"></span>';
+    document.getElementById('stockDocMeta').innerHTML = '<span class="skeleton-line sm" style="width: 120px; margin-top: 5px;"></span>';
+    document.getElementById('ptrDocName').innerHTML = '<span class="skeleton-line" style="width: 170px;"></span>';
+    document.getElementById('ptrDocMeta').innerHTML = '<span class="skeleton-line sm" style="width: 120px; margin-top: 5px;"></span>';
+  }
 
   function makeCopyChip(code, label) {
     const btn = document.createElement('button');
@@ -19,19 +44,37 @@
     return btn;
   }
 
+  function renderPortraitPlaceholder(el, name, hintLabel) {
+    el.innerHTML = `
+      <div class="portrait-placeholder">
+        <div class="portrait-initials">${escapeHtml(getInitials(name, '--'))}</div>
+        <div class="portrait-hint">${escapeHtml(hintLabel)}</div>
+      </div>
+    `;
+  }
+
   function renderPortrait(containerId, photoUrl, name, hintLabel) {
     const el = document.getElementById(containerId);
     if (!el) return;
     if (photoUrl) {
-      el.innerHTML = `<img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(name || hintLabel)}" />`;
+      const img = document.createElement('img');
+      img.src = photoUrl;
+      img.alt = name || hintLabel;
+      attachImageFallback(img, () => renderPortraitPlaceholder(el, name, hintLabel));
+      el.innerHTML = '';
+      el.appendChild(img);
     } else {
-      el.innerHTML = `
-        <div class="portrait-placeholder">
-          <div class="portrait-initials">${escapeHtml(getInitials(name, '--'))}</div>
-          <div class="portrait-hint">${escapeHtml(hintLabel)}</div>
-        </div>
-      `;
+      renderPortraitPlaceholder(el, name, hintLabel);
     }
+  }
+
+  let cardListenersBound = false;
+  function bindDocCardClick(card, routeUrl) {
+    if (!card || cardListenersBound) return;
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('a, button')) return;
+      window.location.href = routeUrl;
+    });
   }
 
   function renderDocCard(summary, prefix, routeUrl) {
@@ -51,7 +94,7 @@
       badge.textContent = 'PDF Live';
       dlQuick.href = f.downloadUrl;
       dlQuick.classList.remove('hidden');
-      dlQuick.addEventListener('click', (e) => e.stopPropagation());
+      dlQuick.onclick = (e) => e.stopPropagation();
     } else {
       docName.textContent = 'No PDF uploaded yet';
       docMeta.textContent = 'Admin can upload PDF from the Admin Portal';
@@ -60,128 +103,135 @@
       dlQuick.classList.add('hidden');
     }
 
-    if (card) {
-      card.addEventListener('click', (e) => {
-        if (e.target.closest('a, button')) return;
-        window.location.href = routeUrl;
-      });
-      card.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          window.location.href = routeUrl;
-        }
-      });
-    }
+    bindDocCardClick(card, routeUrl);
   }
 
-  try {
-    const data = await apiFetch('/api/store');
-    const p = data.profile;
-    const docs = data.documents;
+  async function loadHome() {
+    showSkeletons();
+    try {
+      const data = await apiFetch('/api/store');
+      const p = data.profile;
+      const docs = data.documents;
 
-    applyTheme(p.themeColor);
-    document.title = `${p.shopName || 'Medical Store'} — Compliance & Records`;
+      applyTheme(p.themeColor);
+      document.title = `${p.shopName || 'Medical Store'} — Compliance & Records`;
 
-    // Navbar
-    renderBrandMark(document.getElementById('navBrandMark'), p);
-    document.getElementById('navShopName').textContent = p.shopName || 'Medical Store';
-    document.getElementById('navStockLink').textContent = p.stockSectionLabel || 'Stock Details';
-    document.getElementById('navPtrLink').textContent = p.ptrSectionLabel || 'PTR & PTC';
+      // Navbar
+      renderBrandMark(document.getElementById('navBrandMark'), p);
+      document.getElementById('navShopName').textContent = p.shopName || 'Medical Store';
+      document.getElementById('navStockLink').textContent = p.stockSectionLabel || 'Stock Details';
+      document.getElementById('navPtrLink').textContent = p.ptrSectionLabel || 'PTR & PTC';
 
-    // Hero (A1, A2, A3)
-    document.getElementById('shopName').textContent = p.shopName || 'Medical Store';
-    const taglineEl = document.getElementById('shopTagline');
-    if (p.tagline) {
-      taglineEl.textContent = p.tagline;
-    } else {
-      taglineEl.classList.add('hidden');
-    }
-
-    document.getElementById('heroStockLabel').textContent = p.stockSectionLabel || 'Stock Details';
-    document.getElementById('heroPtrLabel').textContent = p.ptrSectionLabel || 'PTR & PTC Details';
-
-    document.getElementById('shopAddress').textContent = p.address || 'Address not set yet';
-    if (p.mapsUrl) {
-      document.getElementById('mapsLinkWrap').classList.remove('hidden');
-      document.getElementById('mapsLink').href = p.mapsUrl;
-    }
-
-    const phoneLink = document.getElementById('shopPhoneLink');
-    const copyPhoneBtn = document.getElementById('copyPhoneBtn');
-    if (p.contactNo) {
-      phoneLink.textContent = p.contactNo;
-      phoneLink.href = `tel:${p.contactNo.replace(/[^+\d]/g, '')}`;
-      copyPhoneBtn.classList.remove('hidden');
-      copyPhoneBtn.addEventListener('click', () => copyText(p.contactNo, 'Contact number'));
-    } else {
-      phoneLink.textContent = 'Not provided';
-      phoneLink.removeAttribute('href');
-    }
-
-    if (p.openingHours) {
-      document.getElementById('hoursRow').classList.remove('hidden');
-      document.getElementById('shopHours').textContent = p.openingHours;
-    }
-
-    if (p.email) {
-      document.getElementById('emailRow').classList.remove('hidden');
-      const emailLink = document.getElementById('shopEmailLink');
-      emailLink.textContent = p.email;
-      emailLink.href = `mailto:${p.email}`;
-    }
-
-    // Section D: PDF labels & summaries
-    document.getElementById('stockTitle').textContent = p.stockSectionLabel || 'Stock Details';
-    document.getElementById('stockDesc').textContent =
-      p.stockSectionNote || 'View and download the latest uploaded medicine stock inventory statement (PDF).';
-    document.getElementById('ptrTitle').textContent = p.ptrSectionLabel || 'PTR & PTC Details';
-    document.getElementById('ptrDesc').textContent =
-      p.ptrSectionNote || 'Access official Price to Retailer (PTR) and Price to Chemist (PTC) records (PDF).';
-
-    renderDocCard(docs.stock, 'stock', '/documents/stock');
-    renderDocCard(docs.ptr_ptc, 'ptr', '/documents/ptr-ptc');
-
-    // Section B: Owner / License Holder
-    document.getElementById('ownerName').textContent = p.ownerName || 'Not provided';
-    renderPortrait('ownerPhotoFrame', p.ownerPhotoUrl, p.ownerName, 'Owner Photo');
-    const licenseWrap = document.getElementById('drugLicenseList');
-    licenseWrap.innerHTML = '';
-    if (p.drugLicenseList && p.drugLicenseList.length > 0) {
-      for (const lic of p.drugLicenseList) {
-        licenseWrap.appendChild(makeCopyChip(lic, 'Drug Licence No.'));
+      // Hero (A1, A2, A3)
+      document.getElementById('shopName').textContent = p.shopName || 'Medical Store';
+      const taglineEl = document.getElementById('shopTagline');
+      if (p.tagline) {
+        taglineEl.textContent = p.tagline;
+        taglineEl.classList.remove('hidden');
+      } else {
+        taglineEl.classList.add('hidden');
       }
-    } else {
-      licenseWrap.innerHTML = '<span class="form-hint">Not provided</span>';
-    }
 
-    // Section C: Pharmacist
-    document.getElementById('pharmacistName').textContent = p.pharmacistName || 'Not provided';
-    renderPortrait('pharmacistPhotoFrame', p.pharmacistPhotoUrl, p.pharmacistName, 'Pharmacist Photo');
-    const regWrap = document.getElementById('pharmacistRegWrap');
-    regWrap.innerHTML = '';
-    if (p.pharmacistRegNo) {
-      regWrap.appendChild(makeCopyChip(p.pharmacistRegNo, 'Pharmacist Registration No.'));
-    } else {
-      regWrap.innerHTML = '<span class="form-hint">Not provided</span>';
-    }
+      document.getElementById('heroStockLabel').textContent = p.stockSectionLabel || 'Stock Details';
+      document.getElementById('heroPtrLabel').textContent = p.ptrSectionLabel || 'PTR & PTC Details';
 
-    // Footer
-    document.getElementById('footerShopName').textContent = p.shopName || 'Medical Store';
-    document.getElementById('footerAddress').textContent = [p.address, p.contactNo ? `Phone: ${p.contactNo}` : '']
-      .filter(Boolean)
-      .join(' • ');
-    document.getElementById('footerLicenses').textContent = p.drugLicenseNo
-      ? `DL No.: ${p.drugLicenseNo}${p.pharmacistRegNo ? `  |  Pharmacist Reg.: ${p.pharmacistRegNo}` : ''}`
-      : '';
-    document.getElementById('footerCopyright').textContent = `© ${new Date().getFullYear()} ${p.shopName || 'Medical Store'}. All rights reserved.`;
-    const brandWrap = document.getElementById('footerBrandWrap');
-    if (p.showPoweredBy) {
-      document.getElementById('footerBrandName').textContent = p.footerBrand || 'MedStore Compliance Portal';
-    } else {
-      brandWrap.classList.add('hidden');
+      document.getElementById('shopAddress').textContent = p.address || 'Address not set yet';
+      if (p.mapsUrl) {
+        document.getElementById('mapsLinkWrap').classList.remove('hidden');
+        document.getElementById('mapsLink').href = p.mapsUrl;
+      }
+
+      const phoneLink = document.getElementById('shopPhoneLink');
+      const copyPhoneBtn = document.getElementById('copyPhoneBtn');
+      if (p.contactNo) {
+        phoneLink.textContent = p.contactNo;
+        phoneLink.href = `tel:${p.contactNo.replace(/[^+\d]/g, '')}`;
+        copyPhoneBtn.classList.remove('hidden');
+        copyPhoneBtn.onclick = () => copyText(p.contactNo, 'Contact number');
+      } else {
+        phoneLink.textContent = 'Not provided';
+        phoneLink.removeAttribute('href');
+        copyPhoneBtn.classList.add('hidden');
+      }
+
+      if (p.openingHours) {
+        document.getElementById('hoursRow').classList.remove('hidden');
+        document.getElementById('shopHours').textContent = p.openingHours;
+      }
+
+      if (p.email) {
+        document.getElementById('emailRow').classList.remove('hidden');
+        const emailLink = document.getElementById('shopEmailLink');
+        emailLink.textContent = p.email;
+        emailLink.href = `mailto:${p.email}`;
+      }
+
+      // Section D: PDF labels & summaries
+      document.getElementById('stockTitle').textContent = p.stockSectionLabel || 'Stock Details';
+      document.getElementById('stockDesc').textContent =
+        p.stockSectionNote || 'View and download the latest uploaded medicine stock inventory statement (PDF).';
+      document.getElementById('ptrTitle').textContent = p.ptrSectionLabel || 'PTR & PTC Details';
+      document.getElementById('ptrDesc').textContent =
+        p.ptrSectionNote || 'Access official Price to Retailer (PTR) and Price to Chemist (PTC) records (PDF).';
+
+      renderDocCard(docs.stock, 'stock', '/documents/stock');
+      renderDocCard(docs.ptr_ptc, 'ptr', '/documents/ptr-ptc');
+      cardListenersBound = true;
+
+      // Section B: Owner / License Holder
+      document.getElementById('ownerName').textContent = p.ownerName || 'Not provided';
+      renderPortrait('ownerPhotoFrame', p.ownerPhotoUrl, p.ownerName, 'Owner Photo');
+      const licenseWrap = document.getElementById('drugLicenseList');
+      licenseWrap.innerHTML = '';
+      if (p.drugLicenseList && p.drugLicenseList.length > 0) {
+        for (const lic of p.drugLicenseList) {
+          licenseWrap.appendChild(makeCopyChip(lic, 'Drug Licence No.'));
+        }
+      } else {
+        licenseWrap.innerHTML = '<span class="form-hint">Not provided</span>';
+      }
+
+      // Section C: Pharmacist
+      document.getElementById('pharmacistName').textContent = p.pharmacistName || 'Not provided';
+      renderPortrait('pharmacistPhotoFrame', p.pharmacistPhotoUrl, p.pharmacistName, 'Pharmacist Photo');
+      const regWrap = document.getElementById('pharmacistRegWrap');
+      regWrap.innerHTML = '';
+      if (p.pharmacistRegNo) {
+        regWrap.appendChild(makeCopyChip(p.pharmacistRegNo, 'Pharmacist Registration No.'));
+      } else {
+        regWrap.innerHTML = '<span class="form-hint">Not provided</span>';
+      }
+
+      // Footer
+      document.getElementById('footerShopName').textContent = p.shopName || 'Medical Store';
+      document.getElementById('footerAddress').textContent = [p.address, p.contactNo ? `Phone: ${p.contactNo}` : '']
+        .filter(Boolean)
+        .join(' • ');
+      document.getElementById('footerLicenses').textContent = p.drugLicenseNo
+        ? `DL No.: ${p.drugLicenseNo}${p.pharmacistRegNo ? `  |  Pharmacist Reg.: ${p.pharmacistRegNo}` : ''}`
+        : '';
+      document.getElementById('footerCopyright').textContent = `© ${new Date().getFullYear()} ${p.shopName || 'Medical Store'}. All rights reserved.`;
+      const brandWrap = document.getElementById('footerBrandWrap');
+      if (p.showPoweredBy) {
+        document.getElementById('footerBrandName').textContent = p.footerBrand || 'MedStore Compliance Portal';
+      } else {
+        brandWrap.classList.add('hidden');
+      }
+    } catch (err) {
+      document.getElementById('shopName').textContent = 'Unable to load store details';
+      const taglineEl = document.getElementById('shopTagline');
+      taglineEl.classList.remove('hidden');
+      taglineEl.innerHTML = `
+        <div class="error-state-box">
+          <span>${escapeHtml(err.message || 'Please check your connection and try again.')}</span>
+          <button type="button" class="btn btn-primary btn-sm" id="retryHomeBtn">Retry</button>
+        </div>
+      `;
+      document.getElementById('retryHomeBtn')?.addEventListener('click', loadHome);
+      document.getElementById('stockDocName').textContent = 'Unavailable';
+      document.getElementById('ptrDocName').textContent = 'Unavailable';
     }
-  } catch (err) {
-    document.getElementById('shopName').textContent = 'Unable to load store details';
-    document.getElementById('shopTagline').textContent = err.message || 'Please try refreshing the page.';
   }
+
+  loadHome();
 })();
