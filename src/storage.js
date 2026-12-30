@@ -5,6 +5,11 @@ const crypto = require('node:crypto');
 const { USE_BLOB, PHOTOS_DIR, PDFS_DIR, MAX_PDF_SIZE_BYTES, MAX_IMAGE_SIZE_BYTES } = require('./config');
 const { safeUnlink } = require('./upload');
 
+function getBlobToken() {
+  const raw = process.env.BLOB_READ_WRITE_TOKEN;
+  return typeof raw === 'string' ? raw.trim() : '';
+}
+
 function isExternalUrl(value) {
   return typeof value === 'string' && /^https?:\/\//i.test(value.trim());
 }
@@ -29,11 +34,50 @@ function getBlobClientSdk() {
   return require('@vercel/blob/client');
 }
 
+async function putBufferToBlob({ kind, buffer, originalFilename, mimeType }) {
+  const isPdf = kind === 'stock' || kind === 'ptr_ptc';
+  const token = getBlobToken();
+  if (!token) {
+    throw new Error('BLOB_READ_WRITE_TOKEN is not configured.');
+  }
+
+  let pathname;
+  let contentType;
+
+  if (isPdf) {
+    pathname = `pdfs/${kind}/${crypto.randomUUID()}.pdf`;
+    contentType = 'application/pdf';
+  } else {
+    const extMap = { 'image/png': '.png', 'image/webp': '.webp', 'image/jpeg': '.jpg' };
+    const origExt = path.extname(String(originalFilename || '')).toLowerCase();
+    const ext = ['.jpg', '.jpeg', '.png', '.webp'].includes(origExt)
+      ? origExt
+      : (extMap[mimeType] || '.jpg');
+    pathname = `photos/${kind}-${crypto.randomUUID()}${ext}`;
+    contentType = mimeType || 'image/jpeg';
+  }
+
+  const { put } = getBlobSdk();
+  const result = await put(pathname, buffer, {
+    access: 'public',
+    addRandomSuffix: false,
+    allowOverwrite: false,
+    contentType,
+    token
+  });
+  return result.url;
+}
+
 async function createUploadClientToken({ kind, filename, contentType, size }) {
   const isPdf = kind === 'stock' || kind === 'ptr_ptc';
   const isImage = kind === 'owner' || kind === 'pharmacist' || kind === 'logo';
   if (!isPdf && !isImage) {
     throw new Error('Invalid upload target.');
+  }
+
+  const token = getBlobToken();
+  if (!token) {
+    throw new Error('BLOB_READ_WRITE_TOKEN is not configured.');
   }
 
   const ext = path.extname(String(filename || '')).toLowerCase();
@@ -47,18 +91,17 @@ async function createUploadClientToken({ kind, filename, contentType, size }) {
       throw new Error('PDF file must be 25 MB or smaller.');
     }
     const pathname = `pdfs/${kind}/${crypto.randomUUID()}.pdf`;
-    const allowedContentTypes = ['application/pdf'];
     const { generateClientTokenFromReadWriteToken } = getBlobClientSdk();
-    const token = await generateClientTokenFromReadWriteToken({
-      token: process.env.BLOB_READ_WRITE_TOKEN,
+    const clientToken = await generateClientTokenFromReadWriteToken({
+      token,
       pathname,
-      allowedContentTypes,
+      allowedContentTypes: ['application/pdf'],
       maximumSizeInBytes: MAX_PDF_SIZE_BYTES,
       addRandomSuffix: false,
       allowOverwrite: false,
       validUntil: Date.now() + 10 * 60 * 1000
     });
-    return { token, pathname, contentType: 'application/pdf' };
+    return { token: clientToken, pathname, contentType: 'application/pdf' };
   }
 
   const allowedImageExts = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
@@ -75,8 +118,8 @@ async function createUploadClientToken({ kind, filename, contentType, size }) {
 
   const pathname = `photos/${kind}-${crypto.randomUUID()}${ext}`;
   const { generateClientTokenFromReadWriteToken } = getBlobClientSdk();
-  const token = await generateClientTokenFromReadWriteToken({
-    token: process.env.BLOB_READ_WRITE_TOKEN,
+  const clientToken = await generateClientTokenFromReadWriteToken({
+    token,
     pathname,
     allowedContentTypes: ['image/jpeg', 'image/png', 'image/webp'],
     maximumSizeInBytes: MAX_IMAGE_SIZE_BYTES,
@@ -84,10 +127,11 @@ async function createUploadClientToken({ kind, filename, contentType, size }) {
     allowOverwrite: false,
     validUntil: Date.now() + 10 * 60 * 1000
   });
-  return { token, pathname, contentType: resolvedMime };
+  return { token: clientToken, pathname, contentType: resolvedMime };
 }
 
 async function copyBlobFile(sourceUrl, destKind = 'pharmacist', mimeType = 'image/jpeg') {
+  const token = getBlobToken();
   const extMap = { 'image/png': '.png', 'image/webp': '.webp', 'image/jpeg': '.jpg' };
   const ext = extMap[mimeType] || '.jpg';
   const pathname = `photos/${destKind}-${crypto.randomUUID()}${ext}`;
@@ -97,11 +141,10 @@ async function copyBlobFile(sourceUrl, destKind = 'pharmacist', mimeType = 'imag
       access: 'public',
       addRandomSuffix: false,
       contentType: mimeType,
-      token: process.env.BLOB_READ_WRITE_TOKEN
+      token
     });
     return result.url;
   } catch (copyErr) {
-    // Fallback: re-upload bytes if Blob server-side copy fails
     const fetchRes = await fetch(sourceUrl);
     if (!fetchRes.ok) {
       throw new Error(copyErr.message || 'Owner photo could not be read from cloud storage.');
@@ -111,7 +154,7 @@ async function copyBlobFile(sourceUrl, destKind = 'pharmacist', mimeType = 'imag
       access: 'public',
       addRandomSuffix: false,
       contentType: mimeType,
-      token: process.env.BLOB_READ_WRITE_TOKEN
+      token
     });
     return uploaded.url;
   }
@@ -123,7 +166,7 @@ async function deleteStoredFile(storedRef, localKind = 'pdf') {
     if (!USE_BLOB) return;
     try {
       const { del } = getBlobSdk();
-      await del(storedRef, { token: process.env.BLOB_READ_WRITE_TOKEN });
+      await del(storedRef, { token: getBlobToken() });
     } catch {
       // Best-effort cleanup
     }
@@ -146,6 +189,7 @@ function getBlobDownloadRedirectUrl(blobUrl) {
 module.exports = {
   isExternalUrl,
   isAllowedBlobUrl,
+  putBufferToBlob,
   createUploadClientToken,
   copyBlobFile,
   deleteStoredFile,

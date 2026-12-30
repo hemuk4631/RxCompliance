@@ -24,6 +24,7 @@ const db = require('./db');
 const {
   isExternalUrl,
   isAllowedBlobUrl,
+  putBufferToBlob,
   createUploadClientToken,
   copyBlobFile,
   deleteStoredFile,
@@ -614,15 +615,12 @@ app.post('/api/admin/media/copy-owner-to-pharmacist', requireAdmin, asyncHandler
   });
 }));
 
-// ---------- Local Disk Image Upload ----------
+// ---------- Same-Origin Image Upload (Server-side Blob OR Local Disk) ----------
 app.post('/api/admin/media/:kind', requireAdmin, (req, res) => {
   const kind = req.params.kind;
   const cols = MEDIA_COLUMNS[kind];
   if (!cols) {
     return res.status(404).json({ error: 'Invalid media target.' });
-  }
-  if (USE_BLOB) {
-    return res.status(400).json({ error: 'Use direct Blob upload endpoints in cloud mode.' });
   }
   if (IS_VERCEL && !USE_BLOB) {
     return res.status(400).json({
@@ -641,18 +639,32 @@ app.post('/api/admin/media/:kind', requireAdmin, (req, res) => {
         return res.status(400).json({ error: 'Please select an image file.' });
       }
 
-      const header = readHeaderBytes(req.file.path, 32);
+      const header = req.file.buffer
+        ? req.file.buffer.subarray(0, 32)
+        : readHeaderBytes(req.file.path, 32);
       const detectedMime = detectImageMimeFromBuffer(header);
       if (!detectedMime) {
-        safeUnlink(req.file.path);
+        if (req.file.path) safeUnlink(req.file.path);
         return res.status(400).json({ error: 'Uploaded file is not a valid JPG, PNG, or WebP image.' });
+      }
+
+      let storedRef;
+      if (USE_BLOB) {
+        storedRef = await putBufferToBlob({
+          kind,
+          buffer: req.file.buffer,
+          originalFilename: req.file.originalname,
+          mimeType: detectedMime
+        });
+      } else {
+        storedRef = req.file.filename;
       }
 
       const currentRow = await db.getProfileRow();
       const oldFilename = currentRow ? currentRow[cols.fileCol] : null;
-      const updatedRow = await db.updateMediaColumns(cols.fileCol, cols.mimeCol, req.file.filename, detectedMime);
+      const updatedRow = await db.updateMediaColumns(cols.fileCol, cols.mimeCol, storedRef, detectedMime);
 
-      if (oldFilename) {
+      if (oldFilename && oldFilename !== storedRef && !isPhotoStillReferenced(updatedRow, oldFilename, cols.fileCol)) {
         await deleteStoredFile(oldFilename, 'photo');
       }
 
@@ -679,11 +691,8 @@ app.delete('/api/admin/media/:kind', requireAdmin, asyncHandler(async (req, res)
   return res.json({ ok: true, profile: db.toPublicProfile(updatedRow) });
 }));
 
-// ---------- Local Disk PDF Upload ----------
+// ---------- Same-Origin PDF Upload (Server-side Blob OR Local Disk) ----------
 app.post('/api/admin/documents', requireAdmin, (req, res) => {
-  if (USE_BLOB) {
-    return res.status(400).json({ error: 'Use direct Blob upload endpoints in cloud mode.' });
-  }
   if (IS_VERCEL && !USE_BLOB) {
     return res.status(400).json({
       error: 'Vercel Blob is not connected yet. Add a Blob store in Vercel → Storage → Blob and redeploy before uploading PDFs.'
@@ -703,14 +712,28 @@ app.post('/api/admin/documents', requireAdmin, (req, res) => {
 
       const category = sanitizeText(req.body?.category, 20);
       if (category !== 'stock' && category !== 'ptr_ptc') {
-        safeUnlink(req.file.path);
+        if (req.file.path) safeUnlink(req.file.path);
         return res.status(400).json({ error: 'Invalid document category. Must be "stock" or "ptr_ptc".' });
       }
 
-      const header = readHeaderBytes(req.file.path, 32);
+      const header = req.file.buffer
+        ? req.file.buffer.subarray(0, 32)
+        : readHeaderBytes(req.file.path, 32);
       if (!isValidPdfBuffer(header)) {
-        safeUnlink(req.file.path);
+        if (req.file.path) safeUnlink(req.file.path);
         return res.status(400).json({ error: 'Uploaded file is not a valid PDF document.' });
+      }
+
+      let storedFilename;
+      if (USE_BLOB) {
+        storedFilename = await putBufferToBlob({
+          kind: category,
+          buffer: req.file.buffer,
+          originalFilename: req.file.originalname,
+          mimeType: 'application/pdf'
+        });
+      } else {
+        storedFilename = req.file.filename;
       }
 
       const defaultTitle = path.basename(req.file.originalname, path.extname(req.file.originalname))
@@ -727,7 +750,7 @@ app.post('/api/admin/documents', requireAdmin, (req, res) => {
         description,
         documentDate,
         originalFilename: sanitizeText(req.file.originalname, 200) || 'document.pdf',
-        storedFilename: req.file.filename,
+        storedFilename,
         fileSize: req.file.size,
         setFeatured,
         uploadedBy: req.admin.username
