@@ -497,14 +497,17 @@
           throw new Error('Please choose a valid JPG, PNG, or WebP image.');
         }
 
+        const SERVER_SAFE_BYTES = 4 * 1024 * 1024;
         let res;
-        if (state.uploadMode === 'blob') {
+        if (state.uploadMode === 'blob' && file.size > SERVER_SAFE_BYTES) {
+          // Files > 4 MB bypass Vercel's 4.5 MB serverless body limit via direct Blob client upload
           const uploaded = await uploadDirectToBlob(kind, file, detectedMime);
           res = await apiFetch(`/api/admin/media/${kind}/register`, {
             method: 'POST',
             body: { url: uploaded.url, contentType: detectedMime }
           });
         } else {
+          // Same-origin server upload (works everywhere with zero CORS issues!)
           const fd = new FormData();
           fd.append('photo', file);
           res = await apiFetch(`/api/admin/media/${kind}`, {
@@ -635,8 +638,9 @@
         throw new Error('Selected file is not a valid PDF document.');
       }
 
-      if (state.uploadMode === 'blob') {
-        progText.textContent = 'Uploading to Vercel Blob CDN...';
+      const SERVER_SAFE_BYTES = 4 * 1024 * 1024;
+      if (state.uploadMode === 'blob' && selectedPdfFile.size > SERVER_SAFE_BYTES) {
+        progText.textContent = 'Uploading large PDF to Vercel Blob CDN...';
         setButtonLoading(btn, true, 'Uploading PDF...');
         const uploaded = await uploadDirectToBlob(category, selectedPdfFile, 'application/pdf', (ev) => {
           const pct = Math.min(95, Math.max(8, Math.round(ev.percentage || 0)));
@@ -660,7 +664,10 @@
           }
         });
       } else {
-        progText.textContent = 'Uploading PDF to server...';
+        // Same-origin server upload (zero CORS issues, server-side magic-byte check!)
+        progText.textContent = state.uploadMode === 'blob'
+          ? 'Uploading PDF via server to Vercel Blob...'
+          : 'Uploading PDF to server...';
         progPct.textContent = '60%';
         progBar.style.width = '60%';
         setButtonLoading(btn, true, 'Uploading PDF...');

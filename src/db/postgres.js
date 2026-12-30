@@ -14,7 +14,13 @@ let initPromise = null;
 function getPool() {
   if (!poolInstance) {
     poolInstance = new Pool({
-      connectionString: process.env.DATABASE_URL
+      connectionString: process.env.DATABASE_URL,
+      idleTimeoutMillis: 30000,
+      connectionTimeoutMillis: 15000
+    });
+    // Prevent Node from crashing when Neon closes an idle WebSocket on scale-to-zero
+    poolInstance.on('error', (err) => {
+      console.warn('Neon idle client closed (will reconnect on next query):', err?.message || 'idle disconnect');
     });
   }
   return poolInstance;

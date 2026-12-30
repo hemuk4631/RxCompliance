@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const crypto = require('node:crypto');
 const multer = require('multer');
 const {
+  USE_BLOB,
   PHOTOS_DIR,
   PDFS_DIR,
   MAX_PDF_SIZE_BYTES,
@@ -34,10 +35,12 @@ function readHeaderBytes(filePath, length = 32) {
   }
 }
 
-const pdfStorage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, PDFS_DIR),
-  filename: (_req, _file, cb) => cb(null, `${crypto.randomUUID()}.pdf`)
-});
+const pdfStorage = USE_BLOB
+  ? multer.memoryStorage()
+  : multer.diskStorage({
+      destination: (_req, _file, cb) => cb(null, PDFS_DIR),
+      filename: (_req, _file, cb) => cb(null, `${crypto.randomUUID()}.pdf`)
+    });
 
 const uploadPdf = multer({
   storage: pdfStorage,
@@ -58,14 +61,16 @@ const uploadPdf = multer({
   }
 });
 
-const photoStorage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, PHOTOS_DIR),
-  filename: (_req, file, cb) => {
-    const ext = path.extname(file.originalname || '').toLowerCase();
-    const safeExt = ['.jpg', '.jpeg', '.png', '.webp'].includes(ext) ? ext : '.img';
-    cb(null, `${crypto.randomUUID()}${safeExt}`);
-  }
-});
+const photoStorage = USE_BLOB
+  ? multer.memoryStorage()
+  : multer.diskStorage({
+      destination: (_req, _file, cb) => cb(null, PHOTOS_DIR),
+      filename: (_req, file, cb) => {
+        const ext = path.extname(file.originalname || '').toLowerCase();
+        const safeExt = ['.jpg', '.jpeg', '.png', '.webp'].includes(ext) ? ext : '.img';
+        cb(null, `${crypto.randomUUID()}${safeExt}`);
+      }
+    });
 
 const uploadPhoto = multer({
   storage: photoStorage,
