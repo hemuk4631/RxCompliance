@@ -41,7 +41,7 @@ function toPublicProfile(row) {
     logoPhotoUrl: mediaUrl('logo', row.logo_photo),
     stockSectionLabel: row.stock_section_label || 'Stock Details',
     stockSectionNote: row.stock_section_note || '',
-    ptrSectionLabel: row.ptr_section_label || 'PTR & PTC Details',
+    ptrSectionLabel: row.ptr_section_label || 'Miscellaneous Highlights',
     ptrSectionNote: row.ptr_section_note || '',
     themeColor: row.theme_color || '#0F6B5D',
     footerBrand: row.footer_brand || 'MedStore Compliance Portal',

@@ -173,7 +173,7 @@ function sanitizeText(value, maxLen = 500) {
 app.use(express.static(PUBLIC_DIR, {
   extensions: ['html'],
   index: 'index.html',
-  maxAge: '1h'
+  maxAge: IS_VERCEL ? '1h' : 0
 }));
 
 // ---------- Clean Page Routes ----------
@@ -448,7 +448,7 @@ app.put('/api/admin/profile', requireAdmin, asyncHandler(async (req, res) => {
   const b = req.body || {};
   const shopName = sanitizeText(b.shopName, 160);
   if (!shopName) {
-    return res.status(400).json({ error: 'Shop Name (A1) is required.' });
+    return res.status(400).json({ error: 'Shop Name is required.' });
   }
 
   const updatedRow = await db.updateProfile({
@@ -465,7 +465,7 @@ app.put('/api/admin/profile', requireAdmin, asyncHandler(async (req, res) => {
     pharmacistRegNo: sanitizeText(b.pharmacistRegNo, 160),
     stockSectionLabel: sanitizeText(b.stockSectionLabel, 80) || 'Stock Details',
     stockSectionNote: sanitizeText(b.stockSectionNote, 300),
-    ptrSectionLabel: sanitizeText(b.ptrSectionLabel, 80) || 'PTR & PTC Details',
+    ptrSectionLabel: sanitizeText(b.ptrSectionLabel, 80) || 'Miscellaneous Highlights',
     ptrSectionNote: sanitizeText(b.ptrSectionNote, 300),
     themeColor: normalizeHexColor(b.themeColor, '#0F6B5D'),
     footerBrand: sanitizeText(b.footerBrand, 120) || 'MedStore Compliance Portal',
@@ -574,7 +574,7 @@ function isPhotoStillReferenced(profileRow, ref, excludeCol) {
 app.post('/api/admin/media/copy-owner-to-pharmacist', requireAdmin, asyncHandler(async (_req, res) => {
   const row = await db.getProfileRow();
   if (!row || !row.owner_photo) {
-    return res.status(400).json({ error: 'Upload an Owner Photo (B3) first.' });
+    return res.status(400).json({ error: 'Upload an Owner Photo first.' });
   }
 
   let newRef;
@@ -595,7 +595,7 @@ app.post('/api/admin/media/copy-owner-to-pharmacist', requireAdmin, asyncHandler
         });
       }
       return res.status(404).json({
-        error: 'Owner photo file is missing from server storage. Please re-upload the Owner Photo (B3) and try again.'
+        error: 'Owner photo file is missing from server storage. Please re-upload the Owner Photo and try again.'
       });
     }
     const ext = path.extname(row.owner_photo) || '.jpg';
@@ -872,7 +872,7 @@ app.post('/api/admin/import-config', requireAdmin, asyncHandler(async (req, res)
     pharmacistRegNo: sanitizeText(raw.pharmacistRegNo, 160),
     stockSectionLabel: sanitizeText(raw.stockSectionLabel, 80) || 'Stock Details',
     stockSectionNote: sanitizeText(raw.stockSectionNote, 300),
-    ptrSectionLabel: sanitizeText(raw.ptrSectionLabel, 80) || 'PTR & PTC Details',
+    ptrSectionLabel: sanitizeText(raw.ptrSectionLabel, 80) || 'Miscellaneous Highlights',
     ptrSectionNote: sanitizeText(raw.ptrSectionNote, 300),
     themeColor: normalizeHexColor(raw.themeColor, '#0F6B5D'),
     footerBrand: sanitizeText(raw.footerBrand, 120) || 'MedStore Compliance Portal',

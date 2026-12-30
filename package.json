@@ -1,7 +1,7 @@
 {
   "name": "medstore-white-label",
   "version": "1.0.0",
-  "description": "White-labelled medical store compliance portal with SQLite database, editable shop/owner/pharmacist profile, and admin PDF uploads for Stock Details and PTR & PTC Details.",
+  "description": "White-labelled medical store compliance portal with SQLite database, editable shop/owner/pharmacist profile, and admin PDF uploads for Stock Details and Miscellaneous Highlights.",
   "main": "src/server.js",
   "scripts": {
     "start": "node --env-file-if-exists=.env src/server.js",
