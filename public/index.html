@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0F6B5D" />
+  <title>Licensed Medical Store — Compliance & Records</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="/" class="brand">
+        <div class="brand-mark" id="navBrandMark">JM</div>
+        <div class="brand-text">
+          <span class="brand-name" id="navShopName">Loading...</span>
+          <span class="brand-sub">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            Licensed Pharmacy Portal
+          </span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="/documents/stock" class="nav-link hide-mobile" id="navStockLink">Stock Details</a>
+        <a href="/documents/ptr-ptc" class="nav-link hide-mobile" id="navPtrLink">PTR &amp; PTC</a>
+        <a href="#credentials" class="nav-link hide-mobile">Credentials</a>
+        <a href="/admin" class="nav-admin-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Admin
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Section A: Shop Identity (A1, A2, A3) -->
+    <section class="hero" aria-labelledby="shopName">
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-eyebrow">
+            <span class="dot"></span>
+            Verified Medical Store Information
+          </div>
+          <h1 class="hero-title" id="shopName">
+            <span class="loading-bar" style="width: 280px; height: 38px;"></span>
+          </h1>
+          <p class="hero-tagline" id="shopTagline">
+            Licensed Retail Pharmacy &amp; Healthcare Essentials
+          </p>
+
+          <div class="hero-actions">
+            <a href="/documents/stock" class="btn btn-primary" id="heroStockBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              <span id="heroStockLabel">Stock Details (PDF)</span>
+            </a>
+            <a href="/documents/ptr-ptc" class="btn btn-secondary" id="heroPtrBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              <span id="heroPtrLabel">PTR &amp; PTC Details</span>
+            </a>
+          </div>
+        </div>
+
+        <aside class="hero-meta-panel" aria-label="Shop Address and Contact">
+          <div class="meta-row">
+            <div class="meta-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <div>
+              <div class="meta-label">Shop Address</div>
+              <div class="meta-value" id="shopAddress">—</div>
+              <div id="mapsLinkWrap" class="hidden" style="margin-top: 6px;">
+                <a id="mapsLink" href="#" target="_blank" rel="noopener noreferrer" style="font-size: 12.5px; font-weight: 700; color: var(--accent);">
+                  Open in Google Maps →
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="meta-row">
+            <div class="meta-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </div>
+            <div style="flex: 1; min-width: 0;">
+              <div class="meta-label">Contact No.</div>
+              <div class="meta-value" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <a href="#" id="shopPhoneLink">—</a>
+                <button type="button" class="btn btn-soft btn-sm hidden" id="copyPhoneBtn">Copy</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="meta-row hidden" id="hoursRow">
+            <div class="meta-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div>
+              <div class="meta-label">Store Hours</div>
+              <div class="meta-value" id="shopHours">—</div>
+            </div>
+          </div>
+
+          <div class="meta-row hidden" id="emailRow">
+            <div class="meta-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            </div>
+            <div>
+              <div class="meta-label">Email</div>
+              <div class="meta-value"><a href="#" id="shopEmailLink">—</a></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Section D: Clickable PDF Compliance Documents (D1, D2) -->
+    <section class="section" id="documents" aria-labelledby="documentsHeading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">Public Documents</div>
+            <h2 class="section-title" id="documentsHeading">Stock Details &amp; PTR / PTC Records</h2>
+            <p class="section-subtitle">Click either card below to view or download the latest uploaded PDF files.</p>
+          </div>
+        </div>
+
+        <div class="docs-grid">
+          <!-- D1: Stock Details -->
+          <article class="doc-card" id="stockCard">
+            <div class="doc-card-top">
+              <div class="doc-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
+              </div>
+              <span class="doc-code-pill">D1 • PDF</span>
+            </div>
+            <h3 class="doc-card-title" id="stockTitle">Stock Details</h3>
+            <p class="doc-card-desc" id="stockDesc">View and download the latest uploaded medicine stock inventory statement (PDF).</p>
+
+            <div class="doc-status-box">
+              <div class="doc-status-info">
+                <div class="doc-status-name" id="stockDocName">Checking uploaded files...</div>
+                <div class="doc-status-meta" id="stockDocMeta">—</div>
+              </div>
+              <span class="status-badge empty" id="stockStatusBadge">Pending</span>
+            </div>
+
+            <div class="doc-card-footer">
+              <a href="/documents/stock" class="doc-card-cta">
+                View Stock PDFs
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </a>
+              <a href="#" id="stockDownloadQuick" class="btn btn-soft btn-sm hidden" download>Download Latest</a>
+            </div>
+          </article>
+
+          <!-- D2: PTR & PTC Details -->
+          <article class="doc-card" id="ptrCard">
+            <div class="doc-card-top">
+              <div class="doc-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+              </div>
+              <span class="doc-code-pill">D2 • PDF</span>
+            </div>
+            <h3 class="doc-card-title" id="ptrTitle">PTR &amp; PTC Details</h3>
+            <p class="doc-card-desc" id="ptrDesc">Access official Price to Retailer (PTR) and Price to Chemist (PTC) records (PDF).</p>
+
+            <div class="doc-status-box">
+              <div class="doc-status-info">
+                <div class="doc-status-name" id="ptrDocName">Checking uploaded files...</div>
+                <div class="doc-status-meta" id="ptrDocMeta">—</div>
+              </div>
+              <span class="status-badge empty" id="ptrStatusBadge">Pending</span>
+            </div>
+
+            <div class="doc-card-footer">
+              <a href="/documents/ptr-ptc" class="doc-card-cta">
+                View PTR &amp; PTC PDFs
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </a>
+              <a href="#" id="ptrDownloadQuick" class="btn btn-soft btn-sm hidden" download>Download Latest</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sections B & C: License Holder / Shop Owner & Registered Pharmacist -->
+    <section class="section" id="credentials" aria-labelledby="credentialsHeading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">Statutory Credentials</div>
+            <h2 class="section-title" id="credentialsHeading">License Holder &amp; Registered Pharmacist</h2>
+            <p class="section-subtitle">Official license numbers and registration details. Click any code to copy it.</p>
+          </div>
+        </div>
+
+        <div class="people-grid">
+          <!-- B: License Holder / Shop Owner -->
+          <article class="person-card" aria-labelledby="ownerName">
+            <div class="person-card-header">
+              <span class="person-role">License Holder / Shop Owner</span>
+              <span class="doc-code-pill">B1–B3</span>
+            </div>
+            <div class="person-body">
+              <div class="portrait-frame" id="ownerPhotoFrame">
+                <div class="portrait-placeholder">
+                  <div class="portrait-initials" id="ownerInitials">--</div>
+                  <div class="portrait-hint">Owner Photo</div>
+                </div>
+              </div>
+              <div class="person-details">
+                <h3 class="person-name" id="ownerName">—</h3>
+                <div class="credential-label">Drug Licence No.</div>
+                <div class="code-list" id="drugLicenseList">
+                  <span class="form-hint">Not provided</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- C: Registered Pharmacist -->
+          <article class="person-card" aria-labelledby="pharmacistName">
+            <div class="person-card-header">
+              <span class="person-role">Registered Pharmacist</span>
+              <span class="doc-code-pill">C1–C3</span>
+            </div>
+            <div class="person-body">
+              <div class="portrait-frame" id="pharmacistPhotoFrame">
+                <div class="portrait-placeholder">
+                  <div class="portrait-initials" id="pharmacistInitials">--</div>
+                  <div class="portrait-hint">Pharmacist Photo</div>
+                </div>
+              </div>
+              <div class="person-details">
+                <h3 class="person-name" id="pharmacistName">—</h3>
+                <div class="credential-label">Pharmacist Registration No.</div>
+                <div class="code-list" id="pharmacistRegWrap">
+                  <span class="form-hint">Not provided</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="notice-strip">
+          <div class="notice-strip-text">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <span>Are you the store owner or administrator? Manage shop details, photos, and upload new PDF statements securely from the Admin Portal.</span>
+          </div>
+          <a href="/admin" class="btn btn-secondary btn-sm">Open Admin Portal</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div>
+          <div class="footer-store-name" id="footerShopName">Medical Store</div>
+          <div class="footer-meta" id="footerAddress"></div>
+          <div class="footer-meta" id="footerLicenses" style="margin-top: 4px; font-family: var(--font-mono); font-size: 11.5px;"></div>
+        </div>
+        <div class="footer-links">
+          <a href="/documents/stock">Stock Details</a>
+          <a href="/documents/ptr-ptc">PTR &amp; PTC Details</a>
+          <a href="/admin">Admin Login</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span id="footerCopyright">© <span id="yearNow"></span> All rights reserved.</span>
+        <span id="footerBrandWrap">Powered by <strong id="footerBrandName">MedStore Compliance Portal</strong></span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/home.js"></script>
+</body>
+</html>

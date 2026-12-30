@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0F6B5D" />
+  <title>Admin Portal — MedStore White-Label</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="/" class="brand">
+        <div class="brand-mark" id="navBrandMark">MS</div>
+        <div class="brand-text">
+          <span class="brand-name" id="navShopName">Medical Store</span>
+          <span class="brand-sub">Admin Management Console</span>
+        </div>
+      </a>
+      <div class="nav-links">
+        <a href="/" class="nav-link" target="_blank" rel="noopener noreferrer">View Live Site ↗</a>
+        <button type="button" id="logoutBtn" class="nav-admin-btn hidden">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Login View -->
+    <section id="loginView" class="login-shell hidden">
+      <div class="login-card">
+        <div class="login-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <h1>Admin Sign In</h1>
+        <p>Log in to update shop details, upload owner &amp; pharmacist photos, and manage Stock / PTR &amp; PTC PDF files.</p>
+
+        <div id="loginError" class="alert alert-error hidden"></div>
+
+        <form id="loginForm" autocomplete="on">
+          <div class="form-group" style="margin-bottom: 14px;">
+            <label class="form-label" for="loginUsername">Username</label>
+            <input class="form-input" id="loginUsername" name="username" type="text" required autocomplete="username" placeholder="Enter admin username" />
+          </div>
+          <div class="form-group" style="margin-bottom: 20px;">
+            <label class="form-label" for="loginPassword">Password</label>
+            <input class="form-input" id="loginPassword" name="password" type="password" required autocomplete="current-password" placeholder="Enter password" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;" id="loginSubmitBtn">
+            Sign In to Admin Console
+          </button>
+        </form>
+        <div style="margin-top: 16px; text-align: center;">
+          <a href="/" style="font-size: 13px; font-weight: 600; color: var(--ink-muted);">← Back to public store page</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Authenticated Dashboard -->
+    <section id="dashboardView" class="container admin-shell hidden">
+      <div id="defaultPassBanner" class="admin-banner hidden">
+        <span>Security Notice: You are currently using the default setup password. Please set a strong personal password before sharing this website publicly.</span>
+        <button type="button" class="btn btn-secondary btn-sm" data-goto-tab="settings">Change Password</button>
+      </div>
+
+      <div class="admin-layout">
+        <aside class="admin-nav" role="tablist" aria-label="Admin sections">
+          <button type="button" class="admin-tab-btn active" data-tab="overview">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            Overview
+          </button>
+          <button type="button" class="admin-tab-btn" data-tab="shop">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            Shop Details (A1–A3)
+          </button>
+          <button type="button" class="admin-tab-btn" data-tab="people">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Owner &amp; Pharmacist (B, C)
+          </button>
+          <button type="button" class="admin-tab-btn" data-tab="documents">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            PDF Uploads (D1, D2)
+          </button>
+          <button type="button" class="admin-tab-btn" data-tab="settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            White-Label &amp; Security
+          </button>
+        </aside>
+
+        <div>
+          <!-- Tab 1: Overview -->
+          <div class="admin-panel" data-panel="overview">
+            <div class="stats-row">
+              <div class="stat-card">
+                <div class="stat-label">Stock PDFs (D1)</div>
+                <div class="stat-value" id="statStockCount">0</div>
+                <div class="stat-sub"><a href="/documents/stock" target="_blank">Preview page →</a></div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">PTR &amp; PTC PDFs (D2)</div>
+                <div class="stat-value" id="statPtrCount">0</div>
+                <div class="stat-sub"><a href="/documents/ptr-ptc" target="_blank">Preview page →</a></div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">PDF Storage</div>
+                <div class="stat-value" id="statStorage">0 KB</div>
+                <div class="stat-sub" id="statStorageLabel">Saved on server disk</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Database</div>
+                <div class="stat-value" id="statDbEngine" style="font-size: 18px;">SQLite</div>
+                <div class="stat-sub" id="statDbSize">data/medstore.db</div>
+              </div>
+            </div>
+
+            <div class="admin-card">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px;">
+                <div>
+                  <h2 class="admin-card-title">Store Profile Readiness Checklist</h2>
+                  <p class="admin-card-desc" style="margin-bottom: 0;">Complete every item below so visitors and inspectors see full verified pharmacy details.</p>
+                </div>
+                <a href="/" target="_blank" class="btn btn-primary btn-sm">Open Public Home Page ↗</a>
+              </div>
+              <div class="checklist-grid" id="readinessChecklist"></div>
+            </div>
+
+            <div class="admin-card">
+              <h2 class="admin-card-title">Quick Actions</h2>
+              <p class="admin-card-desc">Jump straight to updating photos or uploading new compliance PDFs.</p>
+              <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button type="button" class="btn btn-primary btn-sm" data-goto-tab="documents">Upload Stock / PTR &amp; PTC PDF</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-goto-tab="people">Upload Owner / Pharmacist Photo</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-goto-tab="shop">Edit Shop Name &amp; Address</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-goto-tab="settings">Customize Theme Color</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2: Shop Details (A1-A3) -->
+          <div class="admin-panel hidden" data-panel="shop">
+            <div class="admin-card">
+              <h2 class="admin-card-title">Shop Details (Section A)</h2>
+              <p class="admin-card-desc">These details appear prominently at the top of the home page and footer.</p>
+
+              <form id="shopForm">
+                <div class="form-grid">
+                  <div class="form-group full">
+                    <label class="form-label" for="shopNameInput">
+                      <span class="field-code">A1</span> Name of Shop *
+                    </label>
+                    <input class="form-input" id="shopNameInput" type="text" required placeholder="e.g. Janta Medical Stores" />
+                  </div>
+
+                  <div class="form-group full">
+                    <label class="form-label" for="shopTaglineInput">Short Tagline</label>
+                    <input class="form-input" id="shopTaglineInput" type="text" placeholder="e.g. Licensed Retail Pharmacy & Healthcare Essentials" />
+                  </div>
+
+                  <div class="form-group full">
+                    <label class="form-label" for="shopAddressInput">
+                      <span class="field-code">A2</span> Full Shop Address
+                    </label>
+                    <textarea class="form-textarea" id="shopAddressInput" placeholder="Street, Landmark, Locality, City-PIN, State, India"></textarea>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="shopContactInput">
+                      <span class="field-code">A3</span> Contact No.
+                    </label>
+                    <input class="form-input" id="shopContactInput" type="tel" placeholder="e.g. 8564839677" />
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="shopEmailInput">Email (Optional)</label>
+                    <input class="form-input" id="shopEmailInput" type="email" placeholder="e.g. store@example.com" />
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="shopHoursInput">Store Hours (Optional)</label>
+                    <input class="form-input" id="shopHoursInput" type="text" placeholder="e.g. Mon – Sun: 9:00 AM – 9:30 PM" />
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="shopMapsInput">Google Maps Link (Optional)</label>
+                    <input class="form-input" id="shopMapsInput" type="url" placeholder="https://maps.google.com/..." />
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary" id="saveShopBtn">Save Shop Details</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="admin-card">
+              <h2 class="admin-card-title">Store Logo (Optional)</h2>
+              <p class="admin-card-desc">Upload a custom logo for the top navigation bar. If empty, the store's initials are displayed cleanly.</p>
+              <div class="photo-upload-row">
+                <div class="photo-preview-box square" id="logoPreviewBox">No Logo</div>
+                <div class="photo-upload-actions">
+                  <span class="form-hint">Recommended: Square PNG, JPG, or WebP (max 5 MB).</span>
+                  <div class="photo-btn-group">
+                    <label class="btn btn-secondary btn-sm" style="cursor: pointer;">
+                      Upload Logo
+                      <input type="file" id="logoFileInput" accept="image/jpeg,image/png,image/webp" class="sr-only" />
+                    </label>
+                    <button type="button" class="btn btn-danger btn-sm hidden" id="removeLogoBtn">Remove Logo</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 3: Owner & Pharmacist (B & C) -->
+          <div class="admin-panel hidden" data-panel="people">
+            <div class="admin-card">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px;">
+                <div>
+                  <h2 class="admin-card-title">License Holder / Shop Owner (B1–B3) &amp; Pharmacist (C1–C3)</h2>
+                  <p class="admin-card-desc" style="margin-bottom: 0;">Separate multiple Drug Licence numbers with commas (e.g. <code>RLF20..., RLF21...</code>).</p>
+                </div>
+                <button type="button" class="btn btn-soft btn-sm" id="copyOwnerToPharmacistBtn">
+                  Same Person: Copy Owner → Pharmacist
+                </button>
+              </div>
+
+              <form id="peopleForm">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label" for="ownerNameInput">
+                      <span class="field-code">B1</span> License Holder / Shop Owner Name
+                    </label>
+                    <input class="form-input" id="ownerNameInput" type="text" placeholder="e.g. Aman Kumar Chaturvedi" />
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="drugLicenseInput">
+                      <span class="field-code">B2</span> Drug Licence No.
+                    </label>
+                    <input class="form-input" id="drugLicenseInput" type="text" placeholder="RLF20UP..., RLF21UP..." />
+                    <span class="form-hint">Comma-separated codes appear as individual copyable badges.</span>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="pharmacistNameInput">
+                      <span class="field-code">C1</span> Pharmacist Name
+                    </label>
+                    <input class="form-input" id="pharmacistNameInput" type="text" placeholder="e.g. Aman Kumar Chaturvedi" />
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="pharmacistRegInput">
+                      <span class="field-code">C2</span> Pharmacist Registration No.
+                    </label>
+                    <input class="form-input" id="pharmacistRegInput" type="text" placeholder="e.g. REG/260925/0175303" />
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary" id="savePeopleBtn">Save Owner &amp; Pharmacist Info</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="people-grid">
+              <div class="admin-card">
+                <h3 class="admin-card-title" style="font-size: 16px;">
+                  <span class="field-code">B3</span> Owner's Photo
+                </h3>
+                <p class="admin-card-desc">Clear portrait photo of the license holder / shop owner.</p>
+                <div class="photo-upload-row">
+                  <div class="photo-preview-box" id="ownerPhotoPreview">No Photo</div>
+                  <div class="photo-upload-actions">
+                    <span class="form-hint">JPG, PNG, or WebP (max 5 MB).</span>
+                    <div class="photo-btn-group">
+                      <label class="btn btn-primary btn-sm" style="cursor: pointer;">
+                        Upload Owner Photo
+                        <input type="file" id="ownerPhotoInput" accept="image/jpeg,image/png,image/webp" class="sr-only" />
+                      </label>
+                      <button type="button" class="btn btn-danger btn-sm hidden" id="removeOwnerPhotoBtn">Remove</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="admin-card">
+                <h3 class="admin-card-title" style="font-size: 16px;">
+                  <span class="field-code">C3</span> Pharmacist's Photo
+                </h3>
+                <p class="admin-card-desc">Clear portrait photo of the registered pharmacist.</p>
+                <div class="photo-upload-row">
+                  <div class="photo-preview-box" id="pharmacistPhotoPreview">No Photo</div>
+                  <div class="photo-upload-actions">
+                    <span class="form-hint">JPG, PNG, or WebP (max 5 MB).</span>
+                    <div class="photo-btn-group">
+                      <label class="btn btn-primary btn-sm" style="cursor: pointer;">
+                        Upload Pharmacist Photo
+                        <input type="file" id="pharmacistPhotoInput" accept="image/jpeg,image/png,image/webp" class="sr-only" />
+                      </label>
+                      <button type="button" class="btn btn-secondary btn-sm hidden" id="copyPhotoBtn">Use Owner Photo</button>
+                      <button type="button" class="btn btn-danger btn-sm hidden" id="removePharmacistPhotoBtn">Remove</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 4: PDF Uploads (D1 & D2) -->
+          <div class="admin-panel hidden" data-panel="documents">
+            <div class="admin-card">
+              <h2 class="admin-card-title">Upload PDF File (D1 &amp; D2)</h2>
+              <p class="admin-card-desc">Upload PDF files for Stock Details (D1) or PTR &amp; PTC Details (D2). Visitors can click the home page links to view and download them right away.</p>
+
+              <form id="pdfUploadForm">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label" for="pdfCategory">Target Section *</label>
+                    <select class="form-select" id="pdfCategory" required>
+                      <option value="stock">D1 — Stock Details</option>
+                      <option value="ptr_ptc">D2 — PTR &amp; PTC Details</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="pdfDate">Statement Date</label>
+                    <input class="form-input" id="pdfDate" type="date" />
+                  </div>
+
+                  <div class="form-group full">
+                    <label class="form-label" for="pdfTitle">Document Title</label>
+                    <input class="form-input" id="pdfTitle" type="text" placeholder="e.g. Stock Statement — December 2026" />
+                  </div>
+
+                  <div class="form-group full">
+                    <label class="form-label" for="pdfDesc">Short Note / Description (Optional)</label>
+                    <input class="form-input" id="pdfDesc" type="text" placeholder="e.g. Updated monthly retail stock inventory" />
+                  </div>
+
+                  <div class="form-group full">
+                    <div class="dropzone" id="pdfDropzone">
+                      <div class="dropzone-title" id="dropzoneTitle">Click to choose a PDF file or drag &amp; drop here</div>
+                      <div class="dropzone-sub" id="dropzoneSub">Only valid PDF documents (.pdf) • Maximum size 25 MB</div>
+                      <input type="file" id="pdfFileInput" accept="application/pdf,.pdf" class="sr-only" />
+                    </div>
+                  </div>
+
+                  <div class="form-group full">
+                    <label style="display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer;">
+                      <input type="checkbox" id="pdfSetFeatured" checked style="width: 16px; height: 16px; accent-color: var(--accent);" />
+                      Set as the primary / latest PDF shown first to website visitors
+                    </label>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary" id="uploadPdfBtn">Upload PDF Document</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="admin-card">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;">
+                <div>
+                  <h3 class="admin-card-title" style="font-size: 16.5px;">
+                    <span class="field-code">D1</span> Stock Details PDFs
+                  </h3>
+                </div>
+                <a href="/documents/stock" target="_blank" class="btn btn-soft btn-sm">Open Public Viewer ↗</a>
+              </div>
+              <div id="stockDocsTableWrap"></div>
+            </div>
+
+            <div class="admin-card">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;">
+                <div>
+                  <h3 class="admin-card-title" style="font-size: 16.5px;">
+                    <span class="field-code">D2</span> PTR &amp; PTC Details PDFs
+                  </h3>
+                </div>
+                <a href="/documents/ptr-ptc" target="_blank" class="btn btn-soft btn-sm">Open Public Viewer ↗</a>
+              </div>
+              <div id="ptrDocsTableWrap"></div>
+            </div>
+          </div>
+
+          <!-- Tab 5: White-Label & Security -->
+          <div class="admin-panel hidden" data-panel="settings">
+            <div class="admin-card">
+              <h2 class="admin-card-title">White-Label Branding &amp; Theme</h2>
+              <p class="admin-card-desc">Customize the color palette, document section labels, and footer brand for any pharmacy owner.</p>
+
+              <form id="brandingForm">
+                <div class="form-group" style="margin-bottom: 18px;">
+                  <label class="form-label">Accent Color Theme</label>
+                  <div class="swatch-grid" id="themeSwatches"></div>
+                  <div class="color-custom-row">
+                    <input type="color" id="customColorPicker" value="#0F6B5D" aria-label="Custom theme color" />
+                    <input type="text" class="form-input" id="customColorHex" value="#0F6B5D" style="max-width: 140px; font-family: var(--font-mono);" />
+                    <span class="form-hint">Pick any brand color — updates live across the entire portal.</span>
+                  </div>
+                </div>
+
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label" for="stockLabelInput">D1 Link Title</label>
+                    <input class="form-input" id="stockLabelInput" type="text" placeholder="Stock Details" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="ptrLabelInput">D2 Link Title</label>
+                    <input class="form-input" id="ptrLabelInput" type="text" placeholder="PTR & PTC Details" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="stockNoteInput">D1 Description</label>
+                    <textarea class="form-textarea" id="stockNoteInput" style="min-height: 66px;"></textarea>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="ptrNoteInput">D2 Description</label>
+                    <textarea class="form-textarea" id="ptrNoteInput" style="min-height: 66px;"></textarea>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="footerBrandInput">Footer White-Label Brand</label>
+                    <input class="form-input" id="footerBrandInput" type="text" placeholder="MedStore Compliance Portal" />
+                  </div>
+                  <div class="form-group" style="justify-content: center;">
+                    <label style="display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; margin-top: 18px;">
+                      <input type="checkbox" id="showPoweredByInput" style="width: 16px; height: 16px; accent-color: var(--accent);" />
+                      Show "Powered by" credit in footer
+                    </label>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary" id="saveBrandingBtn">Save Branding Settings</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="admin-card">
+              <h2 class="admin-card-title">Admin Account Security</h2>
+              <p class="admin-card-desc">Update the admin username or password used to access this panel.</p>
+              <form id="passwordForm">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label" for="newUsernameInput">Admin Username</label>
+                    <input class="form-input" id="newUsernameInput" type="text" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="currentPassInput">Current Password *</label>
+                    <input class="form-input" id="currentPassInput" type="password" required autocomplete="current-password" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="newPassInput">New Password (min 8 chars)</label>
+                    <input class="form-input" id="newPassInput" type="password" minlength="8" autocomplete="new-password" placeholder="Leave blank to keep current" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="confirmPassInput">Confirm New Password</label>
+                    <input class="form-input" id="confirmPassInput" type="password" autocomplete="new-password" placeholder="Re-enter new password" />
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary" id="savePassBtn">Update Credentials</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="admin-card">
+              <h2 class="admin-card-title">Portable White-Label Config (Export / Import)</h2>
+              <p class="admin-card-desc">Backup this store's text &amp; branding configuration as JSON, or import a config when setting up another store.</p>
+              <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <a href="/api/admin/export-config" class="btn btn-secondary btn-sm">Export Store Config (JSON)</a>
+                <label class="btn btn-soft btn-sm" style="cursor: pointer;">
+                  Import Store Config (JSON)
+                  <input type="file" id="importConfigInput" accept="application/json,.json" class="sr-only" />
+                </label>
+              </div>
+            </div>
+
+            <div class="admin-card danger-zone">
+              <h2 class="admin-card-title" style="color: var(--danger);">Reset for New Store Owner (Blank Template)</h2>
+              <p class="admin-card-desc">Use this when handing the portal to a new pharmacy owner. It clears all current shop details, uploaded photos, and PDF files while keeping your admin login active.</p>
+              <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                <input type="text" class="form-input" id="resetConfirmInput" placeholder='Type RESET to confirm' style="max-width: 220px;" />
+                <button type="button" class="btn btn-danger btn-sm" id="resetStoreBtn">Clear &amp; Reset Store</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/vercel-blob-client.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

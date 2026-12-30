@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index.js" },
+    { "source": "/documents", "destination": "/documents.html" },
+    { "source": "/documents/stock", "destination": "/documents.html" },
+    { "source": "/documents/ptr-ptc", "destination": "/documents.html" },
+    { "source": "/admin", "destination": "/admin.html" },
+    { "source": "/", "destination": "/index.html" }
+  ]
+}

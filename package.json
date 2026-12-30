@@ -1,0 +1,21 @@
+{
+  "name": "medstore-white-label",
+  "version": "1.0.0",
+  "description": "White-labelled medical store compliance portal with SQLite database, editable shop/owner/pharmacist profile, and admin PDF uploads for Stock Details and PTR & PTC Details.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "reset-admin": "node src/scripts/reset-admin.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
+    "@vercel/blob": "^3.0.1",
+    "express": "^5.1.0",
+    "multer": "^2.0.1"
+  }
+}
