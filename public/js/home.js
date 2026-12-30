@@ -133,7 +133,7 @@
       }
 
       document.getElementById('heroStockLabel').textContent = p.stockSectionLabel || 'Stock Details';
-      document.getElementById('heroPtrLabel').textContent = p.ptrSectionLabel || 'PTR & PTC Details';
+      document.getElementById('heroPtrLabel').textContent = p.ptrSectionLabel || 'Miscellaneous Highlights';
 
       document.getElementById('shopAddress').textContent = p.address || 'Address not set yet';
       if (p.mapsUrl) {
@@ -170,7 +170,7 @@
       document.getElementById('stockTitle').textContent = p.stockSectionLabel || 'Stock Details';
       document.getElementById('stockDesc').textContent =
         p.stockSectionNote || 'View and download the latest uploaded medicine stock inventory statement (PDF).';
-      document.getElementById('ptrTitle').textContent = p.ptrSectionLabel || 'PTR & PTC Details';
+      document.getElementById('ptrTitle').textContent = p.ptrSectionLabel || 'Miscellaneous Highlights';
       document.getElementById('ptrDesc').textContent =
         p.ptrSectionNote || 'Access official Price to Retailer (PTR) and Price to Chemist (PTC) records (PDF).';
 

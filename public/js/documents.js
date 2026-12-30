@@ -126,7 +126,7 @@
       document.getElementById('navShopName').textContent = p.shopName || 'Medical Store';
 
       const stockLabel = p.stockSectionLabel || 'Stock Details';
-      const ptrLabel = p.ptrSectionLabel || 'PTR & PTC Details';
+      const ptrLabel = p.ptrSectionLabel || 'Miscellaneous Highlights';
       tabStock.textContent = stockLabel;
       tabPtr.textContent = ptrLabel;
 

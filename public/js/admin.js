@@ -145,7 +145,7 @@
       { code: 'C2', label: 'Pharmacist Registration No.', ok: Boolean(p.pharmacistRegNo) },
       { code: 'C3', label: "Pharmacist's Photo", ok: Boolean(p.pharmacistPhotoUrl) },
       { code: 'D1', label: 'Stock Details PDF', ok: state.stockDocuments.length > 0 },
-      { code: 'D2', label: 'PTR & PTC Details PDF', ok: state.ptrDocuments.length > 0 }
+      { code: 'D2', label: 'Miscellaneous Highlights PDF', ok: state.ptrDocuments.length > 0 }
     ];
 
     const wrap = document.getElementById('readinessChecklist');
@@ -317,7 +317,7 @@
     renderThemeSwatches(color);
     document.getElementById('stockLabelInput').value = p.stockSectionLabel || 'Stock Details';
     document.getElementById('stockNoteInput').value = p.stockSectionNote || '';
-    document.getElementById('ptrLabelInput').value = p.ptrSectionLabel || 'PTR & PTC Details';
+    document.getElementById('ptrLabelInput').value = p.ptrSectionLabel || 'Miscellaneous Highlights';
     document.getElementById('ptrNoteInput').value = p.ptrSectionNote || '';
     document.getElementById('footerBrandInput').value = p.footerBrand || 'MedStore Compliance Portal';
     document.getElementById('showPoweredByInput').checked = Boolean(p.showPoweredBy);
@@ -736,7 +736,7 @@
           themeColor: colorHex.value.trim(),
           stockSectionLabel: document.getElementById('stockLabelInput').value.trim() || 'Stock Details',
           stockSectionNote: document.getElementById('stockNoteInput').value.trim(),
-          ptrSectionLabel: document.getElementById('ptrLabelInput').value.trim() || 'PTR & PTC Details',
+          ptrSectionLabel: document.getElementById('ptrLabelInput').value.trim() || 'Miscellaneous Highlights',
           ptrSectionNote: document.getElementById('ptrNoteInput').value.trim(),
           footerBrand: document.getElementById('footerBrandInput').value.trim(),
           showPoweredBy: document.getElementById('showPoweredByInput').checked

@@ -42,7 +42,7 @@ npm start
 Open:
 - **Public Home Page:** `http://localhost:3000`
 - **Stock Details PDF Viewer (D1):** `http://localhost:3000/documents/stock`
-- **PTR & PTC Details PDF Viewer (D2):** `http://localhost:3000/documents/ptr-ptc`
+- **Miscellaneous Highlights PDF Viewer (D2):** `http://localhost:3000/documents/ptr-ptc`
 - **Admin Portal:** `http://localhost:3000/admin`
 
 Default local admin credentials (when `ADMIN_PASS` isn't set):
@@ -61,7 +61,7 @@ npm run reset-admin -- admin YourNewStrongPass123
   - **A1** Shop Name, **A2** Address, **A3** Contact No. (click-to-call + copy)
   - **B1** Owner / License Holder Name, **B2** Drug Licence No. (copyable badges), **B3** Owner's Photo
   - **C1** Pharmacist Name, **C2** Pharmacist Registration No., **C3** Pharmacist's Photo
-  - **D1** Stock Details (clickable PDF viewer `/documents/stock`), **D2** PTR & PTC Details (clickable PDF viewer `/documents/ptr-ptc`)
+  - **D1** Stock Details (clickable PDF viewer `/documents/stock`), **D2** Miscellaneous Highlights (clickable PDF viewer `/documents/ptr-ptc`)
 - **Admin Console (`/admin`):**
   - Secure `scrypt` password hashing + `HttpOnly` sessions stored in DB (Neon Postgres or SQLite)
   - Readiness checklist for A1–A3, B1–B3, C1–C3, D1, D2

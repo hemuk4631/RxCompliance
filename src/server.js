@@ -173,7 +173,7 @@ function sanitizeText(value, maxLen = 500) {
 app.use(express.static(PUBLIC_DIR, {
   extensions: ['html'],
   index: 'index.html',
-  maxAge: '1h'
+  maxAge: IS_VERCEL ? '1h' : 0
 }));
 
 // ---------- Clean Page Routes ----------
@@ -465,7 +465,7 @@ app.put('/api/admin/profile', requireAdmin, asyncHandler(async (req, res) => {
     pharmacistRegNo: sanitizeText(b.pharmacistRegNo, 160),
     stockSectionLabel: sanitizeText(b.stockSectionLabel, 80) || 'Stock Details',
     stockSectionNote: sanitizeText(b.stockSectionNote, 300),
-    ptrSectionLabel: sanitizeText(b.ptrSectionLabel, 80) || 'PTR & PTC Details',
+    ptrSectionLabel: sanitizeText(b.ptrSectionLabel, 80) || 'Miscellaneous Highlights',
     ptrSectionNote: sanitizeText(b.ptrSectionNote, 300),
     themeColor: normalizeHexColor(b.themeColor, '#0F6B5D'),
     footerBrand: sanitizeText(b.footerBrand, 120) || 'MedStore Compliance Portal',
@@ -872,7 +872,7 @@ app.post('/api/admin/import-config', requireAdmin, asyncHandler(async (req, res)
     pharmacistRegNo: sanitizeText(raw.pharmacistRegNo, 160),
     stockSectionLabel: sanitizeText(raw.stockSectionLabel, 80) || 'Stock Details',
     stockSectionNote: sanitizeText(raw.stockSectionNote, 300),
-    ptrSectionLabel: sanitizeText(raw.ptrSectionLabel, 80) || 'PTR & PTC Details',
+    ptrSectionLabel: sanitizeText(raw.ptrSectionLabel, 80) || 'Miscellaneous Highlights',
     ptrSectionNote: sanitizeText(raw.ptrSectionNote, 300),
     themeColor: normalizeHexColor(raw.themeColor, '#0F6B5D'),
     footerBrand: sanitizeText(raw.footerBrand, 120) || 'MedStore Compliance Portal',
