@@ -1,7 +1,7 @@
 /* Public PDF Viewer logic for /documents/stock and /documents/ptr-ptc with loading overlays & retry */
 
 (function initDocumentsPage() {
-  const { applyTheme, escapeHtml, formatBytes, formatDate, renderBrandMark, apiFetch } = window.MedStore;
+  const { applyTheme, escapeHtml, formatBytes, formatDate, renderBrandMark, renderDevCredit, apiFetch } = window.MedStore;
 
   const isPtr = window.location.pathname.includes('ptr-ptc');
   const category = isPtr ? 'ptr_ptc' : 'stock';
@@ -142,6 +142,9 @@
       document.getElementById('footerMeta').textContent = [p.address, p.contactNo ? `Phone: ${p.contactNo}` : '']
         .filter(Boolean)
         .join(' • ');
+      const fc = document.getElementById('footerCopyright');
+      if (fc) fc.textContent = `© ${new Date().getFullYear()} ${p.shopName || 'Medical Store'}. All rights reserved.`;
+      renderDevCredit(document.getElementById('footerBrandWrap'), p);
 
       documentsList = docsRes.documents || [];
       renderArchive();

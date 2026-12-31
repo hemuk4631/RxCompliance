@@ -8,6 +8,7 @@
     formatBytes,
     formatDate,
     renderBrandMark,
+    renderDevCredit,
     attachImageFallback,
     copyText,
     apiFetch
@@ -211,12 +212,7 @@
         ? `DL No.: ${p.drugLicenseNo}${p.pharmacistRegNo ? `  |  Pharmacist Reg.: ${p.pharmacistRegNo}` : ''}`
         : '';
       document.getElementById('footerCopyright').textContent = `© ${new Date().getFullYear()} ${p.shopName || 'Medical Store'}. All rights reserved.`;
-      const brandWrap = document.getElementById('footerBrandWrap');
-      if (p.showPoweredBy) {
-        document.getElementById('footerBrandName').textContent = p.footerBrand || 'MedStore Compliance Portal';
-      } else {
-        brandWrap.classList.add('hidden');
-      }
+      renderDevCredit(document.getElementById('footerBrandWrap'), p);
     } catch (err) {
       document.getElementById('shopName').textContent = 'Unable to load store details';
       const taglineEl = document.getElementById('shopTagline');

@@ -57,6 +57,12 @@ async function ensureInitialized() {
           theme_color TEXT NOT NULL DEFAULT '#0F6B5D',
           footer_brand TEXT NOT NULL DEFAULT 'MedStore Compliance Portal',
           show_powered_by INTEGER NOT NULL DEFAULT 1,
+          dev_whatsapp TEXT NOT NULL DEFAULT '',
+          dev_email TEXT NOT NULL DEFAULT '',
+          dev_linkedin TEXT NOT NULL DEFAULT '',
+          dev_github TEXT NOT NULL DEFAULT '',
+          dev_instagram TEXT NOT NULL DEFAULT '',
+          dev_website TEXT NOT NULL DEFAULT '',
           updated_at TEXT NOT NULL DEFAULT (to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS'))
         );
       `);
@@ -88,6 +94,7 @@ async function ensureInitialized() {
           id SERIAL PRIMARY KEY,
           username TEXT NOT NULL UNIQUE,
           password_hash TEXT NOT NULL,
+          role TEXT NOT NULL DEFAULT 'superadmin',
           must_change_password INTEGER NOT NULL DEFAULT 0,
           created_at TEXT NOT NULL DEFAULT (to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')),
           updated_at TEXT NOT NULL DEFAULT (to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS'))
@@ -106,6 +113,13 @@ async function ensureInitialized() {
       await pool.query(`
         CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions (expires_at);
       `);
+
+      // Safe idempotent migrations for existing Neon Postgres databases
+      for (const col of ['dev_whatsapp', 'dev_email', 'dev_linkedin', 'dev_github', 'dev_instagram', 'dev_website']) {
+        await pool.query(`ALTER TABLE store_profile ADD COLUMN IF NOT EXISTS ${col} TEXT NOT NULL DEFAULT '';`);
+      }
+      await pool.query(`ALTER TABLE admins ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'admin';`);
+      await pool.query(`UPDATE admins SET role = 'admin' WHERE role = 'owner';`);
 
       const existing = await pool.query('SELECT id FROM store_profile WHERE id = 1');
       if (existing.rowCount === 0) {
@@ -142,11 +156,16 @@ async function ensureInitialized() {
         const passwordHash = hashPassword(DEFAULT_ADMIN_PASS);
         const mustChange = process.env.ADMIN_PASS ? 0 : 1;
         await pool.query(
-          `INSERT INTO admins (username, password_hash, must_change_password)
-           VALUES ($1, $2, $3)
+          `INSERT INTO admins (username, password_hash, role, must_change_password)
+           VALUES ($1, $2, 'superadmin', $3)
            ON CONFLICT (username) DO NOTHING`,
           [DEFAULT_ADMIN_USER, passwordHash, mustChange]
         );
+      } else {
+        const superCount = await pool.query("SELECT COUNT(*)::int AS count FROM admins WHERE role = 'superadmin'");
+        if ((superCount.rows[0]?.count || 0) === 0) {
+          await pool.query("UPDATE admins SET role = 'superadmin' WHERE id = (SELECT MIN(id) FROM admins)");
+        }
       }
     })().catch((err) => {
       initPromise = null;
@@ -174,6 +193,46 @@ module.exports = {
     return res.rows[0] || null;
   },
 
+  async updateStoreInfo(f) {
+    await query(
+      `UPDATE store_profile
+       SET
+         shop_name = $1, tagline = $2, address = $3, contact_no = $4, email = $5,
+         opening_hours = $6, maps_url = $7, owner_name = $8, drug_license_no = $9,
+         pharmacist_name = $10, pharmacist_reg_no = $11,
+         updated_at = to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
+       WHERE id = 1`,
+      [
+        f.shopName, f.tagline, f.address, f.contactNo, f.email,
+        f.openingHours, f.mapsUrl, f.ownerName, f.drugLicenseNo,
+        f.pharmacistName, f.pharmacistRegNo
+      ]
+    );
+    return this.getProfileRow();
+  },
+
+  async updateBranding(f) {
+    await query(
+      `UPDATE store_profile
+       SET
+         stock_section_label = $1, stock_section_note = $2,
+         ptr_section_label = $3, ptr_section_note = $4,
+         theme_color = $5, footer_brand = $6, show_powered_by = $7,
+         dev_whatsapp = $8, dev_email = $9, dev_linkedin = $10,
+         dev_github = $11, dev_instagram = $12, dev_website = $13,
+         updated_at = to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
+       WHERE id = 1`,
+      [
+        f.stockSectionLabel, f.stockSectionNote,
+        f.ptrSectionLabel, f.ptrSectionNote,
+        f.themeColor, f.footerBrand, f.showPoweredBy ? 1 : 0,
+        f.devWhatsapp, f.devEmail, f.devLinkedin,
+        f.devGithub, f.devInstagram, f.devWebsite
+      ]
+    );
+    return this.getProfileRow();
+  },
+
   async updateProfile(f) {
     await query(
       `UPDATE store_profile
@@ -184,6 +243,8 @@ module.exports = {
          stock_section_label = $12, stock_section_note = $13,
          ptr_section_label = $14, ptr_section_note = $15,
          theme_color = $16, footer_brand = $17, show_powered_by = $18,
+         dev_whatsapp = $19, dev_email = $20, dev_linkedin = $21,
+         dev_github = $22, dev_instagram = $23, dev_website = $24,
          updated_at = to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
        WHERE id = 1`,
       [
@@ -192,7 +253,9 @@ module.exports = {
         f.pharmacistName, f.pharmacistRegNo,
         f.stockSectionLabel, f.stockSectionNote,
         f.ptrSectionLabel, f.ptrSectionNote,
-        f.themeColor, f.footerBrand, f.showPoweredBy ? 1 : 0
+        f.themeColor, f.footerBrand, f.showPoweredBy ? 1 : 0,
+        f.devWhatsapp || '', f.devEmail || '', f.devLinkedin || '',
+        f.devGithub || '', f.devInstagram || '', f.devWebsite || ''
       ]
     );
     return this.getProfileRow();
@@ -353,9 +416,32 @@ module.exports = {
     );
   },
 
+  async listAdmins() {
+    const res = await query(`
+      SELECT id, username, role, must_change_password, created_at, updated_at
+      FROM admins
+      ORDER BY CASE WHEN role = 'superadmin' THEN 0 ELSE 1 END, id ASC
+    `);
+    return res.rows;
+  },
+
+  async createAdmin({ username, passwordHash, role = 'owner', mustChangePassword = 0 }) {
+    const res = await query(
+      `INSERT INTO admins (username, password_hash, role, must_change_password)
+       VALUES ($1, $2, $3, $4)
+       RETURNING id, username, role, must_change_password, created_at, updated_at`,
+      [username, passwordHash, role, mustChangePassword ? 1 : 0]
+    );
+    return res.rows[0];
+  },
+
+  async deleteAdminById(id) {
+    await query('DELETE FROM admins WHERE id = $1', [id]);
+  },
+
   async getSessionWithAdmin(tokenHash) {
     const res = await query(
-      `SELECT s.token_hash, s.expires_at, a.id, a.username, a.must_change_password, a.updated_at
+      `SELECT s.token_hash, s.expires_at, a.id, a.username, a.role, a.must_change_password, a.updated_at
        FROM sessions s
        JOIN admins a ON a.id = s.admin_id
        WHERE s.token_hash = $1`,

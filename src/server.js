@@ -42,7 +42,9 @@ const {
   detectImageMimeFromBuffer,
   sanitizeDownloadFilename,
   normalizeHexColor,
-  normalizeSafeUrl
+  normalizeSafeUrl,
+  normalizeWhatsAppValue,
+  normalizeSafeEmail
 } = require('./security');
 const { uploadPdf, uploadPhoto, safeUnlink, readHeaderBytes } = require('./upload');
 
@@ -134,6 +136,7 @@ async function getSessionAdmin(req) {
   return {
     id: row.id,
     username: row.username,
+    role: row.role === 'superadmin' ? 'superadmin' : 'admin',
     mustChangePassword: Boolean(row.must_change_password),
     tokenHash: row.token_hash
   };
@@ -143,6 +146,18 @@ const requireAdmin = asyncHandler(async (req, res, next) => {
   const admin = await getSessionAdmin(req);
   if (!admin) {
     return res.status(401).json({ error: 'Authentication required. Please log in.' });
+  }
+  req.admin = admin;
+  next();
+});
+
+const requireSuperAdmin = asyncHandler(async (req, res, next) => {
+  const admin = await getSessionAdmin(req);
+  if (!admin) {
+    return res.status(401).json({ error: 'Authentication required. Please log in.' });
+  }
+  if (admin.role !== 'superadmin') {
+    return res.status(403).json({ error: 'Forbidden. Superadmin access is required.' });
   }
   req.admin = admin;
   next();
@@ -321,6 +336,7 @@ app.get('/api/auth/me', asyncHandler(async (req, res) => {
     admin: {
       id: admin.id,
       username: admin.username,
+      role: admin.role,
       mustChangePassword: admin.mustChangePassword
     }
   });
@@ -361,6 +377,7 @@ app.post('/api/auth/login', asyncHandler(async (req, res) => {
     admin: {
       id: admin.id,
       username: admin.username,
+      role: admin.role === 'superadmin' ? 'superadmin' : 'admin',
       mustChangePassword: Boolean(admin.must_change_password)
     }
   });
@@ -376,7 +393,7 @@ app.post('/api/auth/logout', asyncHandler(async (req, res) => {
   return res.json({ ok: true });
 }));
 
-app.post('/api/auth/change-password', requireAdmin, asyncHandler(async (req, res) => {
+app.post('/api/auth/change-password', requireSuperAdmin, asyncHandler(async (req, res) => {
   const currentPassword = String(req.body?.currentPassword || '');
   const newPassword = String(req.body?.newPassword || '');
   const newUsername = sanitizeText(req.body?.newUsername || req.admin.username, 60);
@@ -412,6 +429,7 @@ app.post('/api/auth/change-password', requireAdmin, asyncHandler(async (req, res
     admin: {
       id: req.admin.id,
       username: newUsername,
+      role: req.admin.role,
       mustChangePassword: false
     }
   });
@@ -420,17 +438,19 @@ app.post('/api/auth/change-password', requireAdmin, asyncHandler(async (req, res
 // ---------- Admin API ----------
 app.get('/api/admin/dashboard', requireAdmin, asyncHandler(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  const [profileRow, stockDocuments, ptrDocuments, stats] = await Promise.all([
+  const [profileRow, stockDocuments, ptrDocuments, stats, accounts] = await Promise.all([
     db.getProfileRow(),
     db.getDocumentsByCategory('stock'),
     db.getDocumentsByCategory('ptr_ptc'),
-    db.getDatabaseStats()
+    db.getDatabaseStats(),
+    req.admin.role === 'superadmin' ? db.listAdmins() : Promise.resolve([])
   ]);
 
   return res.json({
     admin: {
       id: req.admin.id,
       username: req.admin.username,
+      role: req.admin.role,
       mustChangePassword: req.admin.mustChangePassword
     },
     uploadMode: USE_BLOB ? 'blob' : 'local',
@@ -440,10 +460,20 @@ app.get('/api/admin/dashboard', requireAdmin, asyncHandler(async (req, res) => {
     themePresets: THEME_PRESETS,
     stockDocuments,
     ptrDocuments,
-    stats
+    stats,
+    accounts: req.admin.role === 'superadmin'
+      ? accounts.map((a) => ({
+          id: Number(a.id),
+          username: a.username,
+          role: a.role,
+          mustChangePassword: Boolean(a.must_change_password),
+          createdAt: a.created_at
+        }))
+      : []
   });
 }));
 
+// Owner-allowed store profile update (Shop Details + Owner & Pharmacist ONLY)
 app.put('/api/admin/profile', requireAdmin, asyncHandler(async (req, res) => {
   const b = req.body || {};
   const shopName = sanitizeText(b.shopName, 160);
@@ -451,7 +481,7 @@ app.put('/api/admin/profile', requireAdmin, asyncHandler(async (req, res) => {
     return res.status(400).json({ error: 'Shop Name is required.' });
   }
 
-  const updatedRow = await db.updateProfile({
+  const updatedRow = await db.updateStoreInfo({
     shopName,
     tagline: sanitizeText(b.tagline, 200),
     address: sanitizeText(b.address, 600),
@@ -462,19 +492,119 @@ app.put('/api/admin/profile', requireAdmin, asyncHandler(async (req, res) => {
     ownerName: sanitizeText(b.ownerName, 160),
     drugLicenseNo: sanitizeText(b.drugLicenseNo, 300),
     pharmacistName: sanitizeText(b.pharmacistName, 160),
-    pharmacistRegNo: sanitizeText(b.pharmacistRegNo, 160),
+    pharmacistRegNo: sanitizeText(b.pharmacistRegNo, 160)
+  });
+
+  return res.json({
+    ok: true,
+    profile: db.toPublicProfile(updatedRow)
+  });
+}));
+
+// Superadmin-only branding, developer credit & social links update
+app.put('/api/admin/superadmin/branding', requireSuperAdmin, asyncHandler(async (req, res) => {
+  const b = req.body || {};
+  const updatedRow = await db.updateBranding({
     stockSectionLabel: sanitizeText(b.stockSectionLabel, 80) || 'Stock Details',
     stockSectionNote: sanitizeText(b.stockSectionNote, 300),
     ptrSectionLabel: sanitizeText(b.ptrSectionLabel, 80) || 'Miscellaneous Highlights',
     ptrSectionNote: sanitizeText(b.ptrSectionNote, 300),
     themeColor: normalizeHexColor(b.themeColor, '#0F6B5D'),
     footerBrand: sanitizeText(b.footerBrand, 120) || 'MedStore Compliance Portal',
-    showPoweredBy: b.showPoweredBy === undefined ? true : Boolean(b.showPoweredBy)
+    showPoweredBy: b.showPoweredBy === undefined ? true : Boolean(b.showPoweredBy),
+    devWhatsapp: normalizeWhatsAppValue(b.devWhatsapp),
+    devEmail: normalizeSafeEmail(b.devEmail),
+    devLinkedin: normalizeSafeUrl(b.devLinkedin),
+    devGithub: normalizeSafeUrl(b.devGithub),
+    devInstagram: normalizeSafeUrl(b.devInstagram),
+    devWebsite: normalizeSafeUrl(b.devWebsite)
   });
 
   return res.json({
     ok: true,
     profile: db.toPublicProfile(updatedRow)
+  });
+}));
+
+// Superadmin-only owner account manager
+app.get('/api/admin/superadmin/accounts', requireSuperAdmin, asyncHandler(async (_req, res) => {
+  const accounts = await db.listAdmins();
+  return res.json({
+    accounts: accounts.map((a) => ({
+      id: Number(a.id),
+      username: a.username,
+      role: a.role,
+      mustChangePassword: Boolean(a.must_change_password),
+      createdAt: a.created_at
+    }))
+  });
+}));
+
+app.post('/api/admin/superadmin/owner-account', requireSuperAdmin, asyncHandler(async (req, res) => {
+  const username = sanitizeText(req.body?.username, 60);
+  const password = String(req.body?.password || '');
+
+  if (!/^[a-zA-Z0-9._-]{3,40}$/.test(username)) {
+    return res.status(400).json({
+      error: 'Username must be 3–40 characters (letters, numbers, dots, underscores, or hyphens).'
+    });
+  }
+  if (password.length < 8) {
+    return res.status(400).json({ error: 'Password must be at least 8 characters long.' });
+  }
+
+  const existing = await db.getAdminByUsername(username);
+  const passwordHash = hashPassword(password);
+
+  if (existing) {
+    if (existing.role === 'superadmin') {
+      return res.status(400).json({ error: 'Use Superadmin Account Security to update your own superadmin password.' });
+    }
+    await db.updateAdminCredentials(existing.id, { username, passwordHash });
+    await db.deleteOtherSessions(existing.id, '__none__');
+  } else {
+    await db.createAdmin({ username, passwordHash, role: 'admin', mustChangePassword: 0 });
+  }
+
+  const accounts = await db.listAdmins();
+  return res.json({
+    ok: true,
+    accounts: accounts.map((a) => ({
+      id: Number(a.id),
+      username: a.username,
+      role: a.role,
+      mustChangePassword: Boolean(a.must_change_password),
+      createdAt: a.created_at
+    }))
+  });
+}));
+
+app.delete('/api/admin/superadmin/accounts/:id', requireSuperAdmin, asyncHandler(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    return res.status(400).json({ error: 'Invalid account ID.' });
+  }
+  if (id === Number(req.admin.id)) {
+    return res.status(400).json({ error: 'You cannot delete your own active superadmin account.' });
+  }
+  const target = await db.getAdminById(id);
+  if (!target) {
+    return res.status(404).json({ error: 'Account not found.' });
+  }
+  if (target.role === 'superadmin') {
+    return res.status(400).json({ error: 'Cannot delete a superadmin account.' });
+  }
+  await db.deleteAdminById(id);
+  const accounts = await db.listAdmins();
+  return res.json({
+    ok: true,
+    accounts: accounts.map((a) => ({
+      id: Number(a.id),
+      username: a.username,
+      role: a.role,
+      mustChangePassword: Boolean(a.must_change_password),
+      createdAt: a.created_at
+    }))
   });
 }));
 
@@ -814,7 +944,7 @@ app.delete('/api/admin/documents/:id', requireAdmin, asyncHandler(async (req, re
   return res.json({ ok: true, stats: await db.getDatabaseStats() });
 }));
 
-app.get('/api/admin/export-config', requireAdmin, asyncHandler(async (_req, res) => {
+app.get('/api/admin/export-config', requireSuperAdmin, asyncHandler(async (_req, res) => {
   const profile = db.toPublicProfile(await db.getProfileRow());
   const payload = {
     schemaVersion: 1,
@@ -837,7 +967,13 @@ app.get('/api/admin/export-config', requireAdmin, asyncHandler(async (_req, res)
       ptrSectionNote: profile.ptrSectionNote,
       themeColor: profile.themeColor,
       footerBrand: profile.footerBrand,
-      showPoweredBy: profile.showPoweredBy
+      showPoweredBy: profile.showPoweredBy,
+      devWhatsapp: profile.devWhatsapp,
+      devEmail: profile.devEmail,
+      devLinkedin: profile.devLinkedin,
+      devGithub: profile.devGithub,
+      devInstagram: profile.devInstagram,
+      devWebsite: profile.devWebsite
     }
   };
   const safeName = (profile.shopName || 'medstore')
@@ -849,7 +985,7 @@ app.get('/api/admin/export-config', requireAdmin, asyncHandler(async (_req, res)
   res.send(JSON.stringify(payload, null, 2));
 }));
 
-app.post('/api/admin/import-config', requireAdmin, asyncHandler(async (req, res) => {
+app.post('/api/admin/import-config', requireSuperAdmin, asyncHandler(async (req, res) => {
   const raw = req.body?.store || req.body;
   if (!raw || typeof raw !== 'object') {
     return res.status(400).json({ error: 'Invalid configuration JSON payload.' });
@@ -876,13 +1012,19 @@ app.post('/api/admin/import-config', requireAdmin, asyncHandler(async (req, res)
     ptrSectionNote: sanitizeText(raw.ptrSectionNote, 300),
     themeColor: normalizeHexColor(raw.themeColor, '#0F6B5D'),
     footerBrand: sanitizeText(raw.footerBrand, 120) || 'MedStore Compliance Portal',
-    showPoweredBy: raw.showPoweredBy !== false
+    showPoweredBy: raw.showPoweredBy !== false,
+    devWhatsapp: normalizeWhatsAppValue(raw.devWhatsapp),
+    devEmail: normalizeSafeEmail(raw.devEmail),
+    devLinkedin: normalizeSafeUrl(raw.devLinkedin),
+    devGithub: normalizeSafeUrl(raw.devGithub),
+    devInstagram: normalizeSafeUrl(raw.devInstagram),
+    devWebsite: normalizeSafeUrl(raw.devWebsite)
   });
 
   return res.json({ ok: true, profile: db.toPublicProfile(updatedRow) });
 }));
 
-app.post('/api/admin/reset-store', requireAdmin, asyncHandler(async (req, res) => {
+app.post('/api/admin/reset-store', requireSuperAdmin, asyncHandler(async (req, res) => {
   const confirmation = String(req.body?.confirmText || '').trim().toUpperCase();
   if (confirmation !== 'RESET') {
     return res.status(400).json({ error: 'Please type RESET to confirm clearing store data.' });

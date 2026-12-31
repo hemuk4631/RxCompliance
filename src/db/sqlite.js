@@ -54,6 +54,12 @@ function initializeSchema(db) {
       theme_color TEXT NOT NULL DEFAULT '#0F6B5D',
       footer_brand TEXT NOT NULL DEFAULT 'MedStore Compliance Portal',
       show_powered_by INTEGER NOT NULL DEFAULT 1,
+      dev_whatsapp TEXT NOT NULL DEFAULT '',
+      dev_email TEXT NOT NULL DEFAULT '',
+      dev_linkedin TEXT NOT NULL DEFAULT '',
+      dev_github TEXT NOT NULL DEFAULT '',
+      dev_instagram TEXT NOT NULL DEFAULT '',
+      dev_website TEXT NOT NULL DEFAULT '',
       updated_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
@@ -79,6 +85,7 @@ function initializeSchema(db) {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       username TEXT NOT NULL UNIQUE COLLATE NOCASE,
       password_hash TEXT NOT NULL,
+      role TEXT NOT NULL DEFAULT 'superadmin',
       must_change_password INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       updated_at TEXT NOT NULL DEFAULT (datetime('now'))
@@ -95,6 +102,21 @@ function initializeSchema(db) {
     CREATE INDEX IF NOT EXISTS idx_sessions_expires_at
       ON sessions (expires_at);
   `);
+
+  // Safe migrations for existing SQLite databases
+  const profileCols = new Set(db.prepare('PRAGMA table_info(store_profile)').all().map((c) => c.name));
+  for (const col of ['dev_whatsapp', 'dev_email', 'dev_linkedin', 'dev_github', 'dev_instagram', 'dev_website']) {
+    if (!profileCols.has(col)) {
+      db.exec(`ALTER TABLE store_profile ADD COLUMN ${col} TEXT NOT NULL DEFAULT '';`);
+    }
+  }
+  const adminCols = new Set(db.prepare('PRAGMA table_info(admins)').all().map((c) => c.name));
+  if (!adminCols.has('role')) {
+    db.exec(`ALTER TABLE admins ADD COLUMN role TEXT NOT NULL DEFAULT 'admin';`);
+    // Promote existing accounts to superadmin if no superadmin exists
+    db.exec(`UPDATE admins SET role = 'superadmin';`);
+  }
+  db.exec(`UPDATE admins SET role = 'admin' WHERE role = 'owner';`);
 }
 
 function seedDefaults(db) {
@@ -132,9 +154,14 @@ function seedDefaults(db) {
     const passwordHash = hashPassword(DEFAULT_ADMIN_PASS);
     const mustChange = process.env.ADMIN_PASS ? 0 : 1;
     db.prepare(`
-      INSERT INTO admins (username, password_hash, must_change_password)
-      VALUES (?, ?, ?)
+      INSERT INTO admins (username, password_hash, role, must_change_password)
+      VALUES (?, ?, 'superadmin', ?)
     `).run(DEFAULT_ADMIN_USER, passwordHash, mustChange);
+  } else {
+    const superCount = db.prepare("SELECT COUNT(*) AS count FROM admins WHERE role = 'superadmin'").get();
+    if (!superCount || Number(superCount.count) === 0) {
+      db.exec("UPDATE admins SET role = 'superadmin' WHERE id = (SELECT MIN(id) FROM admins);");
+    }
   }
 }
 
@@ -150,6 +177,44 @@ module.exports = {
     return getDb().prepare('SELECT * FROM store_profile WHERE id = 1').get();
   },
 
+  async updateStoreInfo(f) {
+    getDb().prepare(`
+      UPDATE store_profile
+      SET
+        shop_name = ?, tagline = ?, address = ?, contact_no = ?, email = ?,
+        opening_hours = ?, maps_url = ?, owner_name = ?, drug_license_no = ?,
+        pharmacist_name = ?, pharmacist_reg_no = ?,
+        updated_at = datetime('now')
+      WHERE id = 1
+    `).run(
+      f.shopName, f.tagline, f.address, f.contactNo, f.email,
+      f.openingHours, f.mapsUrl, f.ownerName, f.drugLicenseNo,
+      f.pharmacistName, f.pharmacistRegNo
+    );
+    return this.getProfileRow();
+  },
+
+  async updateBranding(f) {
+    getDb().prepare(`
+      UPDATE store_profile
+      SET
+        stock_section_label = ?, stock_section_note = ?,
+        ptr_section_label = ?, ptr_section_note = ?,
+        theme_color = ?, footer_brand = ?, show_powered_by = ?,
+        dev_whatsapp = ?, dev_email = ?, dev_linkedin = ?,
+        dev_github = ?, dev_instagram = ?, dev_website = ?,
+        updated_at = datetime('now')
+      WHERE id = 1
+    `).run(
+      f.stockSectionLabel, f.stockSectionNote,
+      f.ptrSectionLabel, f.ptrSectionNote,
+      f.themeColor, f.footerBrand, f.showPoweredBy ? 1 : 0,
+      f.devWhatsapp, f.devEmail, f.devLinkedin,
+      f.devGithub, f.devInstagram, f.devWebsite
+    );
+    return this.getProfileRow();
+  },
+
   async updateProfile(f) {
     getDb().prepare(`
       UPDATE store_profile
@@ -160,6 +225,8 @@ module.exports = {
         stock_section_label = ?, stock_section_note = ?,
         ptr_section_label = ?, ptr_section_note = ?,
         theme_color = ?, footer_brand = ?, show_powered_by = ?,
+        dev_whatsapp = ?, dev_email = ?, dev_linkedin = ?,
+        dev_github = ?, dev_instagram = ?, dev_website = ?,
         updated_at = datetime('now')
       WHERE id = 1
     `).run(
@@ -168,7 +235,9 @@ module.exports = {
       f.pharmacistName, f.pharmacistRegNo,
       f.stockSectionLabel, f.stockSectionNote,
       f.ptrSectionLabel, f.ptrSectionNote,
-      f.themeColor, f.footerBrand, f.showPoweredBy ? 1 : 0
+      f.themeColor, f.footerBrand, f.showPoweredBy ? 1 : 0,
+      f.devWhatsapp || '', f.devEmail || '', f.devLinkedin || '',
+      f.devGithub || '', f.devInstagram || '', f.devWebsite || ''
     );
     return this.getProfileRow();
   },
@@ -306,9 +375,29 @@ module.exports = {
     `).run(tokenHash, adminId, expiresAt);
   },
 
+  async listAdmins() {
+    return getDb().prepare(`
+      SELECT id, username, role, must_change_password, created_at, updated_at
+      FROM admins
+      ORDER BY CASE WHEN role = 'superadmin' THEN 0 ELSE 1 END, id ASC
+    `).all();
+  },
+
+  async createAdmin({ username, passwordHash, role = 'owner', mustChangePassword = 0 }) {
+    const info = getDb().prepare(`
+      INSERT INTO admins (username, password_hash, role, must_change_password, updated_at)
+      VALUES (?, ?, ?, ?, datetime('now'))
+    `).run(username, passwordHash, role, mustChangePassword ? 1 : 0);
+    return getDb().prepare('SELECT id, username, role, must_change_password, created_at, updated_at FROM admins WHERE id = ?').get(info.lastInsertRowid);
+  },
+
+  async deleteAdminById(id) {
+    getDb().prepare('DELETE FROM admins WHERE id = ?').run(id);
+  },
+
   async getSessionWithAdmin(tokenHash) {
     return getDb().prepare(`
-      SELECT s.token_hash, s.expires_at, a.id, a.username, a.must_change_password, a.updated_at
+      SELECT s.token_hash, s.expires_at, a.id, a.username, a.role, a.must_change_password, a.updated_at
       FROM sessions s
       JOIN admins a ON a.id = s.admin_id
       WHERE s.token_hash = ?
