@@ -1,4 +1,4 @@
-# MedStore White-Label Compliance Portal
+# RxCompliance White-Label Compliance Portal
 
 A turnkey, white-labelled medical store / pharmacy information and compliance portal supporting **two modes automatically**:
 
@@ -14,23 +14,17 @@ Create a GitHub repository and push this project. (Make sure `.env`, `data/`, an
 
 ### Step 2: Create a Free Neon PostgreSQL Database (No Card)
 1. Go to https://neon.tech and sign up free (**no credit card required**).
-2. Create a new project (e.g. `medstore-db`).
+2. Create a new project (e.g. `RxCompliance-db`).
 3. Copy your **Connection String** (`postgresql://...@ep-xxx.neon.tech/neondb?sslmode=require`).
-
-### Step 3: Deploy on Vercel + Attach Free Vercel Blob Storage (No Card)
-1. Go to https://vercel.com, sign in with GitHub, and click **Add New → Project**.
-2. Import your GitHub repository.
-3. Under **Environment Variables**, add:
+5. Under **Environment Variables**, add:
    - `DATABASE_URL` = *(paste your Neon connection string)*
    - `ADMIN_USER` = `admin` *(or any username you prefer)*
    - `ADMIN_PASS` = *(choose a strong password, min 8 characters)*
    - `FORCE_SECURE_COOKIES` = `true`
-4. Click **Deploy** (takes ~30 seconds).
-5. In your Vercel project dashboard, open **Storage → Create Database → Blob** (Free tier — **1 GB storage, 10 GB/mo transfer, no card**).
+6. In your Vercel project dashboard, open **Storage → Create Database → Blob** (Free tier — **1 GB storage, 10 GB/mo transfer, no card**).
    - Connect it to your project so Vercel automatically adds `BLOB_READ_WRITE_TOKEN`.
-6. Trigger one **Redeploy** from Vercel's **Deployments** tab so `BLOB_READ_WRITE_TOKEN` is active.
 
-Done! Tables and the default `Janta Medical Stores` profile are created automatically in Neon on the very first request, and PDF/photo uploads go straight to Vercel Blob CDN (no 4.5 MB limit).
+Done! PDF/photo uploads go straight to Vercel Blob CDN (no 4.5 MB limit).
 
 ---
 
@@ -47,7 +41,7 @@ Open:
 
 Default local admin credentials (when `ADMIN_PASS` isn't set):
 - **Username:** `admin`
-- **Password:** `ChangeMe@123`
+- **Password:** `Admin@...1`
 
 To reset an admin password from the terminal:
 ```bash
@@ -70,5 +64,3 @@ npm run reset-admin -- admin YourNewStrongPass123
   - One-click **Copy Owner → Pharmacist** name & photo helper
   - Theme color presets + custom hex color picker + editable labels & footer branding
   - Portable JSON Export / Import + **Clear & Reset Store** (`RESET`) to hand the portal to a new owner
-
-> **Note:** On Neon Free, compute scales to zero after 5 min idle and wakes automatically in ~1–2s (it never permanently pauses or deletes your project). Vercel Hobby Free is intended for personal/non-commercial use; when selling to paying pharmacies later, upgrade or move the exact same Neon + app codebase onto a flat-rate VPS.
