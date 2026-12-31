@@ -534,7 +534,7 @@ app.post('/api/admin/documents/register', requireAdmin, asyncHandler(async (req,
   const originalFilename = sanitizeText(req.body?.originalFilename, 200) || 'document.pdf';
   const defaultTitle = path.basename(originalFilename, path.extname(originalFilename))
     .replace(/[_-]+/g, ' ')
-    .trim() || (category === 'stock' ? 'Stock Details Statement' : 'PTR & PTC Statement');
+    .trim() || (category === 'stock' ? 'Stock Details Statement' : 'Miscellaneous Highlights Statement');
   const title = sanitizeText(req.body?.title, 180) || defaultTitle;
   const description = sanitizeText(req.body?.description, 500);
   const documentDate = sanitizeText(req.body?.documentDate, 30) || new Date().toISOString().slice(0, 10);
@@ -738,7 +738,7 @@ app.post('/api/admin/documents', requireAdmin, (req, res) => {
 
       const defaultTitle = path.basename(req.file.originalname, path.extname(req.file.originalname))
         .replace(/[_-]+/g, ' ')
-        .trim() || (category === 'stock' ? 'Stock Details Statement' : 'PTR & PTC Statement');
+        .trim() || (category === 'stock' ? 'Stock Details Statement' : 'Miscellaneous Highlights Statement');
       const title = sanitizeText(req.body?.title, 180) || defaultTitle;
       const description = sanitizeText(req.body?.description, 500);
       const documentDate = sanitizeText(req.body?.documentDate, 30) || new Date().toISOString().slice(0, 10);

@@ -43,7 +43,7 @@
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         </div>
         <h1>Admin Sign In</h1>
-        <p>Log in to update shop details, upload owner &amp; pharmacist photos, and manage Stock / PTR &amp; PTC PDF files.</p>
+        <p>Log in to update shop details, upload owner &amp; pharmacist photos, and manage Stock Details / Miscellaneous Highlights files.</p>
 
         <div id="loginError" class="alert alert-error hidden"></div>
 
@@ -78,11 +78,7 @@
 
       <div class="admin-layout">
         <aside class="admin-nav" role="tablist" aria-label="Admin sections">
-          <button type="button" class="admin-tab-btn active" data-tab="overview">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-            Overview
-          </button>
-          <button type="button" class="admin-tab-btn" data-tab="shop">
+          <button type="button" class="admin-tab-btn active" data-tab="shop">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
             Shop Details
           </button>
@@ -101,56 +97,8 @@
         </aside>
 
         <div>
-          <!-- Tab 1: Overview -->
-          <div class="admin-panel" data-panel="overview">
-            <div class="stats-row">
-              <div class="stat-card">
-                <div class="stat-label">Stock PDFs</div>
-                <div class="stat-value" id="statStockCount">0</div>
-                <div class="stat-sub"><a href="/documents/stock" target="_blank">Preview page →</a></div>
-              </div>
-              <div class="stat-card">
-                <div class="stat-label">PTR &amp; PTC PDFs</div>
-                <div class="stat-value" id="statPtrCount">0</div>
-                <div class="stat-sub"><a href="/documents/ptr-ptc" target="_blank">Preview page →</a></div>
-              </div>
-              <div class="stat-card">
-                <div class="stat-label">PDF Storage</div>
-                <div class="stat-value" id="statStorage">0 KB</div>
-                <div class="stat-sub" id="statStorageLabel">Saved on server disk</div>
-              </div>
-              <div class="stat-card">
-                <div class="stat-label">Database</div>
-                <div class="stat-value" id="statDbEngine" style="font-size: 18px;">SQLite</div>
-                <div class="stat-sub" id="statDbSize">data/medstore.db</div>
-              </div>
-            </div>
-
-            <div class="admin-card">
-              <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px;">
-                <div>
-                  <h2 class="admin-card-title">Store Profile Readiness Checklist</h2>
-                  <p class="admin-card-desc" style="margin-bottom: 0;">Complete every item below so visitors and inspectors see full verified pharmacy details.</p>
-                </div>
-                <a href="/" target="_blank" class="btn btn-primary btn-sm">Open Public Home Page ↗</a>
-              </div>
-              <div class="checklist-grid" id="readinessChecklist"></div>
-            </div>
-
-            <div class="admin-card">
-              <h2 class="admin-card-title">Quick Actions</h2>
-              <p class="admin-card-desc">Jump straight to updating photos or uploading new compliance PDFs.</p>
-              <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                <button type="button" class="btn btn-primary btn-sm" data-goto-tab="documents">Upload Stock / PTR &amp; PTC PDF</button>
-                <button type="button" class="btn btn-secondary btn-sm" data-goto-tab="people">Upload Owner / Pharmacist Photo</button>
-                <button type="button" class="btn btn-secondary btn-sm" data-goto-tab="shop">Edit Shop Name &amp; Address</button>
-                <button type="button" class="btn btn-secondary btn-sm" data-goto-tab="settings">Customize Theme Color</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Tab 2: Shop Details -->
-          <div class="admin-panel hidden" data-panel="shop">
+          <!-- Tab 1: Shop Details -->
+          <div class="admin-panel" data-panel="shop">
             <div class="admin-card">
               <h2 class="admin-card-title">Shop Details</h2>
               <p class="admin-card-desc">These details appear prominently at the top of the home page and footer.</p>
@@ -322,8 +270,8 @@
           <!-- Tab 4: PDF Uploads -->
           <div class="admin-panel hidden" data-panel="documents">
             <div class="admin-card">
-              <h2 class="admin-card-title">Upload PDF File</h2>
-              <p class="admin-card-desc">Upload PDF files for Stock Details or Miscellaneous &amp; Highlights. Visitors can click the home page links to view and download them right away.</p>
+              <h2 class="admin-card-title">Upload File</h2>
+              <p class="admin-card-desc">Upload files for Stock Details or Miscellaneous Highlights. Visitors can click the home page links to view and download them right away.</p>
 
               <form id="pdfUploadForm">
                 <div class="form-grid">
@@ -331,7 +279,7 @@
                     <label class="form-label" for="pdfCategory">Target Section *</label>
                     <select class="form-select" id="pdfCategory" required>
                       <option value="stock">Stock Details</option>
-                      <option value="ptr_ptc">Miscellaneous &amp; Highlights</option>
+                      <option value="ptr_ptc">Miscellaneous Highlights</option>
                     </select>
                   </div>
 
@@ -397,7 +345,7 @@
               <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;">
                 <div>
                   <h3 class="admin-card-title" style="font-size: 16.5px;">
-                    Miscellaneous &amp; Highlights PDFs
+                    Miscellaneous Highlights
                   </h3>
                 </div>
                 <a href="/documents/ptr-ptc" target="_blank" class="btn btn-soft btn-sm">Open Public Viewer ↗</a>

@@ -120,7 +120,7 @@
       renderBrandMark(document.getElementById('navBrandMark'), p);
       document.getElementById('navShopName').textContent = p.shopName || 'Medical Store';
       document.getElementById('navStockLink').textContent = p.stockSectionLabel || 'Stock Details';
-      document.getElementById('navPtrLink').textContent = p.ptrSectionLabel || 'PTR & PTC';
+      document.getElementById('navPtrLink').textContent = p.ptrSectionLabel || 'Miscellaneous Highlights';
 
       // Hero
       document.getElementById('shopName').textContent = p.shopName || 'Medical Store';
@@ -172,7 +172,7 @@
         p.stockSectionNote || 'View and download the latest uploaded medicine stock inventory statement (PDF).';
       document.getElementById('ptrTitle').textContent = p.ptrSectionLabel || 'Miscellaneous Highlights';
       document.getElementById('ptrDesc').textContent =
-        p.ptrSectionNote || 'Access official Price to Retailer (PTR) and Price to Chemist (PTC) records (PDF).';
+        p.ptrSectionNote || 'Access Miscellaneous Highlights documents and notices (PDF).';
 
       renderDocCard(docs.stock, 'stock', '/documents/stock');
       renderDocCard(docs.ptr_ptc, 'ptr', '/documents/ptr-ptc');
