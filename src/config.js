@@ -45,9 +45,9 @@ const DEFAULT_STORE_PROFILE = {
   logo_photo: null,
   logo_photo_mime: null,
   stock_section_label: 'Stock Details',
-  stock_section_note: 'View and download the latest uploaded medicine stock inventory statement (PDF).',
+  stock_section_note: 'View and download the latest uploaded medicine stock inventory statement.',
   ptr_section_label: 'Miscellaneous Highlights',
-  ptr_section_note: 'Access official Price to Retailer (PTR) and Price to Chemist (PTC) records (PDF).',
+  ptr_section_note: 'Access Miscellaneous Highlights documents and notices.',
   theme_color: '#0F6B5D',
   footer_brand: 'MedStore Compliance Portal',
   show_powered_by: 1

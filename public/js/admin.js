@@ -132,31 +132,6 @@
     }
   }
 
-  function renderChecklist() {
-    const p = state.profile;
-    const items = [
-      { label: 'Name of Shop', ok: Boolean(p.shopName) },
-      { label: 'Shop Address', ok: Boolean(p.address) },
-      { label: 'Contact No.', ok: Boolean(p.contactNo) },
-      { label: 'Owner / License Holder Name', ok: Boolean(p.ownerName) },
-      { label: 'Drug Licence No.', ok: Boolean(p.drugLicenseNo) },
-      { label: "Owner's Photo", ok: Boolean(p.ownerPhotoUrl) },
-      { label: 'Pharmacist Name', ok: Boolean(p.pharmacistName) },
-      { label: 'Pharmacist Registration No.', ok: Boolean(p.pharmacistRegNo) },
-      { label: "Pharmacist's Photo", ok: Boolean(p.pharmacistPhotoUrl) },
-      { label: 'Stock Details PDF', ok: state.stockDocuments.length > 0 },
-      { label: 'Miscellaneous Highlights PDF', ok: state.ptrDocuments.length > 0 }
-    ];
-
-    const wrap = document.getElementById('readinessChecklist');
-    wrap.innerHTML = items.map((item) => `
-      <div class="check-item">
-        <span>${escapeHtml(item.label)}</span>
-        <span class="check-pill ${item.ok ? 'ok' : 'missing'}">${item.ok ? 'Ready' : 'Pending'}</span>
-      </div>
-    `).join('');
-  }
-
   function renderDocsTable(containerId, docs) {
     const container = document.getElementById(containerId);
     if (!docs || docs.length === 0) {
@@ -270,20 +245,6 @@
     // Security & cloud storage banners
     document.getElementById('defaultPassBanner').classList.toggle('hidden', !state.admin.mustChangePassword);
     document.getElementById('cloudStorageMissingBanner').classList.toggle('hidden', !state.cloudStorageMissing);
-
-    // Stats
-    document.getElementById('statStockCount').textContent = String(state.stats.stockCount);
-    document.getElementById('statPtrCount').textContent = String(state.stats.ptrCount);
-    document.getElementById('statStorage').textContent = formatBytes(state.stats.totalPdfBytes);
-    document.getElementById('statStorageLabel').textContent = state.storageLabel || 'Saved on server disk';
-    document.getElementById('statDbEngine').textContent =
-      state.stats.engine === 'Neon PostgreSQL' ? 'Neon PG' : 'SQLite';
-    document.getElementById('statDbSize').textContent =
-      state.stats.dbFileSize > 0
-        ? `${state.stats.dbPath} (${formatBytes(state.stats.dbFileSize)})`
-        : state.stats.dbPath;
-
-    renderChecklist();
 
     // Shop details form
     document.getElementById('shopNameInput').value = p.shopName || '';
