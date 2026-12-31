@@ -17,7 +17,10 @@
         <div class="brand-mark" id="navBrandMark">MS</div>
         <div class="brand-text">
           <span class="brand-name" id="navShopName">Medical Store</span>
-          <span class="brand-sub">Admin Management Console</span>
+          <span class="brand-sub">
+            <span id="navRoleSub">Admin Management Console</span>
+            <span id="navRoleBadge" class="role-badge hidden"></span>
+          </span>
         </div>
       </a>
       <div class="nav-links">
@@ -90,9 +93,9 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
             PDF Uploads
           </button>
-          <button type="button" class="admin-tab-btn" data-tab="settings">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-            White-Label &amp; Security
+          <button type="button" class="admin-tab-btn hidden" id="superadminTabBtn" data-tab="settings" data-superadmin-only>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Superadmin
           </button>
         </aside>
 
@@ -354,11 +357,11 @@
             </div>
           </div>
 
-          <!-- Tab 5: White-Label & Security -->
-          <div class="admin-panel hidden" data-panel="settings">
+          <!-- Superadmin-Only Tab: Developer Credits, White-Label, Owner Accounts & Security -->
+          <div class="admin-panel hidden" data-panel="settings" data-superadmin-only>
             <div class="admin-card">
-              <h2 class="admin-card-title">White-Label Branding &amp; Theme</h2>
-              <p class="admin-card-desc">Customize the color palette, document section labels, and footer brand for any pharmacy owner.</p>
+              <h2 class="admin-card-title">Superadmin — White-Label Branding &amp; Developer Credits</h2>
+              <p class="admin-card-desc">Only visible to you (<strong>Superadmin</strong>). Accounts with the <strong>Admin</strong> role cannot see or change theme colors, section labels, footer credit, or social links.</p>
 
               <form id="brandingForm">
                 <div class="form-group" style="margin-bottom: 18px;">
@@ -388,31 +391,91 @@
                     <label class="form-label" for="ptrNoteInput">Second Section Description</label>
                     <textarea class="form-textarea" id="ptrNoteInput" style="min-height: 66px;"></textarea>
                   </div>
+                </div>
+
+                <hr style="border: 0; border-top: 1px solid var(--border); margin: 22px 0;" />
+                <h3 class="admin-card-title" style="font-size: 16px; margin-bottom: 4px;">Developer Footer Credit &amp; Social Icons</h3>
+                <p class="admin-card-desc" style="margin-bottom: 14px;">Displays <strong>Developed By &lt;Name&gt;</strong> with modern clickable brand icons in the footer. Leave any social field blank to hide that icon.</p>
+
+                <div class="form-grid">
                   <div class="form-group">
-                    <label class="form-label" for="footerBrandInput">Footer White-Label Brand</label>
-                    <input class="form-input" id="footerBrandInput" type="text" placeholder="MedStore Compliance Portal" />
+                    <label class="form-label" for="footerBrandInput">Developed By</label>
+                    <input class="form-input" id="footerBrandInput" type="text" placeholder="Your Name or Agency" />
                   </div>
                   <div class="form-group" style="justify-content: center;">
-                    <label style="display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; margin-top: 18px;">
+                    <label style="display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; margin-top: 20px;">
                       <input type="checkbox" id="showPoweredByInput" style="width: 16px; height: 16px; accent-color: var(--accent);" />
-                      Show "Powered by" credit in footer
+                      Show developer credit &amp; icons in footer
                     </label>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="devWhatsappInput">WhatsApp (10-digit no. or wa.me link)</label>
+                    <input class="form-input" id="devWhatsappInput" type="text" placeholder="e.g. 9876543210 or https://wa.me/91..." />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="devEmailInput">Gmail / Email</label>
+                    <input class="form-input" id="devEmailInput" type="email" placeholder="e.g. you@gmail.com" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="devLinkedinInput">LinkedIn URL</label>
+                    <input class="form-input" id="devLinkedinInput" type="url" placeholder="https://linkedin.com/in/..." />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="devGithubInput">GitHub URL</label>
+                    <input class="form-input" id="devGithubInput" type="url" placeholder="https://github.com/..." />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="devInstagramInput">Instagram URL</label>
+                    <input class="form-input" id="devInstagramInput" type="url" placeholder="https://instagram.com/..." />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="devWebsiteInput">Website / Portfolio URL</label>
+                    <input class="form-input" id="devWebsiteInput" type="url" placeholder="https://yourportfolio.com" />
                   </div>
                 </div>
 
+                <div style="margin-top: 16px; padding: 12px 14px; border-radius: 10px; border: 1px dashed var(--border-strong); background: var(--surface-subtle);">
+                  <div class="form-hint" style="margin-bottom: 6px; font-weight: 700;">Live Footer Preview</div>
+                  <div class="dev-credit" id="devCreditPreview"></div>
+                </div>
+
                 <div class="form-actions">
-                  <button type="submit" class="btn btn-primary" id="saveBrandingBtn">Save Branding Settings</button>
+                  <button type="submit" class="btn btn-primary" id="saveBrandingBtn">Save Branding &amp; Credits</button>
                 </div>
               </form>
             </div>
 
             <div class="admin-card">
-              <h2 class="admin-card-title">Admin Account Security</h2>
-              <p class="admin-card-desc">Update the admin username or password used to access this panel.</p>
+              <h2 class="admin-card-title">Admin Login Manager</h2>
+              <p class="admin-card-desc">Create or reset a separate <strong>Admin</strong> role login to hand to the shop owner. They can only edit Shop Details, Owner &amp; Pharmacist, and PDFs — they have <strong>no access</strong> to this Superadmin tab.</p>
+
+              <form id="ownerAccountForm" style="margin-bottom: 18px;">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label" for="ownerAcctUsername">Admin Username *</label>
+                    <input class="form-input" id="ownerAcctUsername" type="text" required placeholder="e.g. janta_admin" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="ownerAcctPassword">Password (min 8 chars) *</label>
+                    <input class="form-input" id="ownerAcctPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Set or reset admin password" />
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-secondary btn-sm" id="saveOwnerAcctBtn">Create / Update Admin Login</button>
+                </div>
+              </form>
+
+              <div id="accountsListWrap"></div>
+            </div>
+
+            <div class="admin-card">
+              <h2 class="admin-card-title">Superadmin Account Security</h2>
+              <p class="admin-card-desc">Update your own Superadmin username or password.</p>
               <form id="passwordForm">
                 <div class="form-grid">
                   <div class="form-group">
-                    <label class="form-label" for="newUsernameInput">Admin Username</label>
+                    <label class="form-label" for="newUsernameInput">Superadmin Username</label>
                     <input class="form-input" id="newUsernameInput" type="text" required />
                   </div>
                   <div class="form-group">
@@ -429,7 +492,7 @@
                   </div>
                 </div>
                 <div class="form-actions">
-                  <button type="submit" class="btn btn-primary" id="savePassBtn">Update Credentials</button>
+                  <button type="submit" class="btn btn-primary" id="savePassBtn">Update Superadmin Credentials</button>
                 </div>
               </form>
             </div>
@@ -448,7 +511,7 @@
 
             <div class="admin-card danger-zone">
               <h2 class="admin-card-title" style="color: var(--danger);">Reset for New Store Owner (Blank Template)</h2>
-              <p class="admin-card-desc">Use this when handing the portal to a new pharmacy owner. It clears all current shop details, uploaded photos, and PDF files while keeping your admin login active.</p>
+              <p class="admin-card-desc">Use this when handing the portal to a new pharmacy owner. It clears all current shop details, uploaded photos, and PDF files while keeping your admin logins active.</p>
               <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
                 <input type="text" class="form-input" id="resetConfirmInput" placeholder='Type RESET to confirm' style="max-width: 220px;" />
                 <button type="button" class="btn btn-danger btn-sm" id="resetStoreBtn">Clear &amp; Reset Store</button>

@@ -50,7 +50,13 @@ const DEFAULT_STORE_PROFILE = {
   ptr_section_note: 'Access Miscellaneous Highlights documents and notices.',
   theme_color: '#0F6B5D',
   footer_brand: 'MedStore Compliance Portal',
-  show_powered_by: 1
+  show_powered_by: 1,
+  dev_whatsapp: '',
+  dev_email: '',
+  dev_linkedin: '',
+  dev_github: '',
+  dev_instagram: '',
+  dev_website: ''
 };
 
 const THEME_PRESETS = [

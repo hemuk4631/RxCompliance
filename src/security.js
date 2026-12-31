@@ -147,6 +147,28 @@ function normalizeSafeUrl(value) {
   }
 }
 
+function normalizeWhatsAppValue(value) {
+  const str = String(value || '').trim();
+  if (!str) return '';
+  if (/^https?:\/\//i.test(str)) {
+    return normalizeSafeUrl(str);
+  }
+  const digits = str.replace(/[^\d]/g, '');
+  if (!digits) return '';
+  // Auto-prefix India code 91 for standard 10-digit mobile numbers
+  const fullDigits = digits.length === 10 ? `91${digits}` : digits;
+  return `https://wa.me/${fullDigits}`;
+}
+
+function normalizeSafeEmail(value) {
+  const str = String(value || '').trim();
+  if (!str) return '';
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(str)) {
+    return str;
+  }
+  return '';
+}
+
 module.exports = {
   hashPassword,
   verifyPassword,
@@ -159,5 +181,7 @@ module.exports = {
   detectImageMimeFromBuffer,
   sanitizeDownloadFilename,
   normalizeHexColor,
-  normalizeSafeUrl
+  normalizeSafeUrl,
+  normalizeWhatsAppValue,
+  normalizeSafeEmail
 };

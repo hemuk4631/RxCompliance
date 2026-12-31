@@ -7,6 +7,7 @@
     formatBytes,
     formatDate,
     renderBrandMark,
+    renderDevCredit,
     setButtonLoading,
     attachImageFallback,
     showToast,
@@ -22,7 +23,8 @@
     themePresets: [],
     stockDocuments: [],
     ptrDocuments: [],
-    stats: null
+    stats: null,
+    accounts: []
   };
 
   async function verifyPdfMagicBytes(file) {
@@ -80,6 +82,9 @@
 
   // ---------- Tab Navigation ----------
   function activateTab(tabName) {
+    if (tabName === 'settings' && state.admin?.role !== 'superadmin') {
+      tabName = 'shop';
+    }
     document.querySelectorAll('.admin-tab-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.tab === tabName);
     });
@@ -238,12 +243,104 @@
     }
   }
 
+  function renderDevCreditPreview() {
+    const previewEl = document.getElementById('devCreditPreview');
+    if (!previewEl) return;
+    const rawWa = document.getElementById('devWhatsappInput').value.trim();
+    let waHref = '';
+    if (rawWa) {
+      if (/^https?:\/\//i.test(rawWa)) {
+        waHref = rawWa;
+      } else {
+        const digits = rawWa.replace(/[^\d]/g, '');
+        if (digits) waHref = `https://wa.me/${digits.length === 10 ? `91${digits}` : digits}`;
+      }
+    }
+    renderDevCredit(previewEl, {
+      showPoweredBy: document.getElementById('showPoweredByInput').checked,
+      footerBrand: document.getElementById('footerBrandInput').value.trim() || 'MedStore Compliance Portal',
+      devWhatsapp: waHref,
+      devEmail: document.getElementById('devEmailInput').value.trim(),
+      devLinkedin: document.getElementById('devLinkedinInput').value.trim(),
+      devGithub: document.getElementById('devGithubInput').value.trim(),
+      devInstagram: document.getElementById('devInstagramInput').value.trim(),
+      devWebsite: document.getElementById('devWebsiteInput').value.trim()
+    });
+  }
+
+  function renderAccountsList() {
+    const wrap = document.getElementById('accountsListWrap');
+    if (!wrap) return;
+    const list = state.accounts || [];
+    if (list.length === 0) {
+      wrap.innerHTML = '<div class="form-hint">No accounts found.</div>';
+      return;
+    }
+    const rows = list.map((acc) => `
+      <tr>
+        <td style="font-weight: 700;">${escapeHtml(acc.username)}</td>
+        <td>
+          <span class="role-badge ${acc.role === 'superadmin' ? '' : 'owner'}">
+            ${acc.role === 'superadmin' ? 'Superadmin' : 'Admin'}
+          </span>
+        </td>
+        <td style="text-align: right;">
+          ${acc.role !== 'superadmin'
+            ? `<button type="button" class="btn btn-danger btn-sm" data-delete-acc-id="${acc.id}" data-acc-name="${escapeHtml(acc.username)}">Remove</button>`
+            : '<span class="form-hint">Primary</span>'}
+        </td>
+      </tr>
+    `).join('');
+
+    wrap.innerHTML = `
+      <div class="doc-table-wrap">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Role</th>
+              <th style="text-align: right;">Action</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    `;
+
+    wrap.querySelectorAll('[data-delete-acc-id]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        if (!window.confirm(`Delete admin account "${btn.dataset.accName}"?`)) return;
+        setButtonLoading(btn, true, 'Removing...');
+        try {
+          const res = await apiFetch(`/api/admin/superadmin/accounts/${btn.dataset.deleteAccId}`, { method: 'DELETE' });
+          state.accounts = res.accounts || [];
+          renderAccountsList();
+          showToast('Admin account removed', 'success');
+        } catch (err) {
+          showToast(err.message, 'error');
+          setButtonLoading(btn, false);
+        }
+      });
+    });
+  }
+
   function populateDashboard() {
     const p = state.profile;
+    const isSuper = state.admin?.role === 'superadmin';
     syncBrandingHeader(p);
 
-    // Security & cloud storage banners
-    document.getElementById('defaultPassBanner').classList.toggle('hidden', !state.admin.mustChangePassword);
+    // Role badge & Superadmin-only UI gating
+    const roleBadge = document.getElementById('navRoleBadge');
+    roleBadge.textContent = isSuper ? 'Superadmin' : 'Admin';
+    roleBadge.classList.toggle('owner', !isSuper);
+    roleBadge.classList.remove('hidden');
+    document.getElementById('superadminTabBtn').classList.toggle('hidden', !isSuper);
+    if (!isSuper) {
+      activateTab('shop');
+    }
+
+    // Security & cloud storage banners (default pass prompt shown only to superadmin)
+    document.getElementById('defaultPassBanner').classList.toggle('hidden', !(isSuper && state.admin.mustChangePassword));
     document.getElementById('cloudStorageMissingBanner').classList.toggle('hidden', !state.cloudStorageMissing);
 
     // Shop details form
@@ -271,20 +368,28 @@
     renderDocsTable('stockDocsTableWrap', state.stockDocuments);
     renderDocsTable('ptrDocsTableWrap', state.ptrDocuments);
 
-    // White-label branding settings
-    const color = p.themeColor || '#0F6B5D';
-    document.getElementById('customColorPicker').value = color;
-    document.getElementById('customColorHex').value = color;
-    renderThemeSwatches(color);
-    document.getElementById('stockLabelInput').value = p.stockSectionLabel || 'Stock Details';
-    document.getElementById('stockNoteInput').value = p.stockSectionNote || '';
-    document.getElementById('ptrLabelInput').value = p.ptrSectionLabel || 'Miscellaneous Highlights';
-    document.getElementById('ptrNoteInput').value = p.ptrSectionNote || '';
-    document.getElementById('footerBrandInput').value = p.footerBrand || 'MedStore Compliance Portal';
-    document.getElementById('showPoweredByInput').checked = Boolean(p.showPoweredBy);
-
-    // Security form
-    document.getElementById('newUsernameInput').value = state.admin.username || 'admin';
+    // Superadmin branding, developer credits & accounts
+    if (isSuper) {
+      const color = p.themeColor || '#0F6B5D';
+      document.getElementById('customColorPicker').value = color;
+      document.getElementById('customColorHex').value = color;
+      renderThemeSwatches(color);
+      document.getElementById('stockLabelInput').value = p.stockSectionLabel || 'Stock Details';
+      document.getElementById('stockNoteInput').value = p.stockSectionNote || '';
+      document.getElementById('ptrLabelInput').value = p.ptrSectionLabel || 'Miscellaneous Highlights';
+      document.getElementById('ptrNoteInput').value = p.ptrSectionNote || '';
+      document.getElementById('footerBrandInput').value = p.footerBrand || 'MedStore Compliance Portal';
+      document.getElementById('showPoweredByInput').checked = Boolean(p.showPoweredBy);
+      document.getElementById('devWhatsappInput').value = p.devWhatsapp || '';
+      document.getElementById('devEmailInput').value = p.devEmail || '';
+      document.getElementById('devLinkedinInput').value = p.devLinkedin || '';
+      document.getElementById('devGithubInput').value = p.devGithub || '';
+      document.getElementById('devInstagramInput').value = p.devInstagram || '';
+      document.getElementById('devWebsiteInput').value = p.devWebsite || '';
+      renderDevCreditPreview();
+      renderAccountsList();
+      document.getElementById('newUsernameInput').value = state.admin.username || 'admin';
+    }
   }
 
   function collectProfilePayload(overrides = {}) {
@@ -686,26 +791,63 @@
     }
   });
 
+  ['footerBrandInput', 'showPoweredByInput', 'devWhatsappInput', 'devEmailInput', 'devLinkedinInput', 'devGithubInput', 'devInstagramInput', 'devWebsiteInput'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('input', renderDevCreditPreview);
+    el.addEventListener('change', renderDevCreditPreview);
+  });
+
   document.getElementById('brandingForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = document.getElementById('saveBrandingBtn');
     setButtonLoading(btn, true, 'Saving...');
     try {
-      const res = await apiFetch('/api/admin/profile', {
+      const res = await apiFetch('/api/admin/superadmin/branding', {
         method: 'PUT',
-        body: collectProfilePayload({
+        body: {
           themeColor: colorHex.value.trim(),
           stockSectionLabel: document.getElementById('stockLabelInput').value.trim() || 'Stock Details',
           stockSectionNote: document.getElementById('stockNoteInput').value.trim(),
           ptrSectionLabel: document.getElementById('ptrLabelInput').value.trim() || 'Miscellaneous Highlights',
           ptrSectionNote: document.getElementById('ptrNoteInput').value.trim(),
           footerBrand: document.getElementById('footerBrandInput').value.trim(),
-          showPoweredBy: document.getElementById('showPoweredByInput').checked
-        })
+          showPoweredBy: document.getElementById('showPoweredByInput').checked,
+          devWhatsapp: document.getElementById('devWhatsappInput').value.trim(),
+          devEmail: document.getElementById('devEmailInput').value.trim(),
+          devLinkedin: document.getElementById('devLinkedinInput').value.trim(),
+          devGithub: document.getElementById('devGithubInput').value.trim(),
+          devInstagram: document.getElementById('devInstagramInput').value.trim(),
+          devWebsite: document.getElementById('devWebsiteInput').value.trim()
+        }
       });
       state.profile = res.profile;
       populateDashboard();
-      showToast('White-label branding saved!', 'success');
+      showToast('Branding & developer credits saved!', 'success');
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      setButtonLoading(btn, false);
+    }
+  });
+
+  // ---------- Store Owner Account Manager (Superadmin only) ----------
+  document.getElementById('ownerAccountForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('saveOwnerAcctBtn');
+    setButtonLoading(btn, true, 'Saving...');
+    try {
+      const res = await apiFetch('/api/admin/superadmin/owner-account', {
+        method: 'POST',
+        body: {
+          username: document.getElementById('ownerAcctUsername').value.trim(),
+          password: document.getElementById('ownerAcctPassword').value
+        }
+      });
+      state.accounts = res.accounts || [];
+      document.getElementById('ownerAcctPassword').value = '';
+      renderAccountsList();
+      showToast('Admin login saved!', 'success');
     } catch (err) {
       showToast(err.message, 'error');
     } finally {

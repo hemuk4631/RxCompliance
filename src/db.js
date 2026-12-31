@@ -46,6 +46,12 @@ function toPublicProfile(row) {
     themeColor: row.theme_color || '#0F6B5D',
     footerBrand: row.footer_brand || 'MedStore Compliance Portal',
     showPoweredBy: Boolean(row.show_powered_by),
+    devWhatsapp: row.dev_whatsapp || '',
+    devEmail: row.dev_email || '',
+    devLinkedin: row.dev_linkedin || '',
+    devGithub: row.dev_github || '',
+    devInstagram: row.dev_instagram || '',
+    devWebsite: row.dev_website || '',
     updatedAt: row.updated_at
   };
 }

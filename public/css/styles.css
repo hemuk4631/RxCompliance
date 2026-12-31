@@ -919,10 +919,115 @@ main {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  font-size: 12px;
+  gap: 14px;
+  font-size: 12.5px;
   color: var(--ink-muted);
   flex-wrap: wrap;
+}
+
+.dev-credit {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dev-credit-text strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.dev-socials {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dev-social-link {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--ink-secondary);
+  box-shadow: var(--shadow-xs);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, color 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+  text-decoration: none;
+}
+
+.dev-social-link svg {
+  width: 15px;
+  height: 15px;
+}
+
+.dev-social-link:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.dev-social-link.whatsapp { color: #16A34A; }
+.dev-social-link.whatsapp:hover {
+  background: #25D366;
+  border-color: #25D366;
+  color: #FFFFFF;
+}
+
+.dev-social-link.gmail { color: #EA4335; }
+.dev-social-link.gmail:hover {
+  background: #EA4335;
+  border-color: #EA4335;
+  color: #FFFFFF;
+}
+
+.dev-social-link.linkedin { color: #0A66C2; }
+.dev-social-link.linkedin:hover {
+  background: #0A66C2;
+  border-color: #0A66C2;
+  color: #FFFFFF;
+}
+
+.dev-social-link.github { color: #24292F; }
+.dev-social-link.github:hover {
+  background: #24292F;
+  border-color: #24292F;
+  color: #FFFFFF;
+}
+
+.dev-social-link.instagram { color: #E1306C; }
+.dev-social-link.instagram:hover {
+  background: linear-gradient(135deg, #F58529 0%, #DD2A7B 50%, #8134AF 100%);
+  border-color: transparent;
+  color: #FFFFFF;
+}
+
+.dev-social-link.website:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  border: 1px solid var(--accent-border);
+}
+
+.role-badge.owner {
+  background: var(--bg);
+  color: var(--ink-secondary);
+  border-color: var(--border-strong);
 }
 
 /* ---------- Documents Viewer Page (/documents/*) ---------- */
